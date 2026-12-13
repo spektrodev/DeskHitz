@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DeskHitz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="splash-locked">
+
+<div id="splashOverlay" aria-hidden="true">
+  <img id="splashLogo" src="icon.svg" alt="">
+</div>
+
+<canvas id="bgFx" aria-hidden="true"></canvas>
+
+<nav id="navbar" aria-label="Quick navigation">
+  <span class="nav-titulo" data-i18n="appTitle">DeskHitz</span>
+  <input id="buscaNav" class="nav-busca" type="search" placeholder="Search... (Ctrl+F)" data-i18n-placeholder="navSearchPlaceholder" aria-label="Search projects" data-i18n-aria="navSearchAria">
+  <button id="bNavAtualizar" type="button" data-i18n="btnRefresh">Atualizar</button>
+  <button id="bTopo" type="button" data-i18n="btnBackToTop">Voltar ao topo</button>
+  <button id="bNavSair" type="button" data-i18n="btnExit" data-i18n-title="btnExitTitle">Sair</button>
+</nav>
+
+<main>
+<header id="topoHeader">
+  <div><h1 data-i18n="appTitle">DeskHitz</h1></div>
+  <button id="bConfig" type="button" data-i18n="btnCustomize">Personalizar</button>
+  <button id="bSair" type="button" data-i18n="btnExit" data-i18n-title="btnExitTitle">Sair</button>
+</header>
+
+<section id="config">
+  <label><span data-i18n="lblLanguage">Idioma</span><select id="idiomaSelect" data-k="idioma"><option value="pt-BR">Português</option><option value="en">English</option></select></label>
+  <label><span data-i18n="lblTheme">Tema</span><select data-k="tema"><option value="noite" data-i18n="optThemeNight">Meia-noite</option><option value="preto" data-i18n="optThemeBlack">Preto</option><option value="claro" data-i18n="optThemeLight">Claro</option></select></label>
+  <label><span data-i18n="lblDensity">Densidade</span><select data-k="densidade"><option value="16px" data-i18n="optDensityComfortable">Confortável</option><option value="9px" data-i18n="optDensityCompact">Compacta</option></select></label>
+  <label><span data-i18n="lblContentWidth">Largura do conteúdo</span><select data-k="largura"><option value="880px" data-i18n="optWidthCentered">Centralizada</option><option value="1200px" data-i18n="optWidthWide">Larga</option><option value="100%" data-i18n="optWidthFull">Tela toda</option></select></label>
+  <label><span data-i18n="lblBgEffect">Efeito de fundo</span><select data-k="fundoEstilo"><option value="ondas" data-i18n="optBgWaves">Ondas de áudio</option><option value="espectro" data-i18n="optBgSpectrum">Espectro minimalista</option><option value="pulsos" data-i18n="optBgPulses">Anéis de pulso</option><option value="aurora" data-i18n="optBgAurora">Aurora / névoa</option><option value="grade" data-i18n="optBgGrid">Grade sintetizada</option><option value="particulas" data-i18n="optBgParticles">Partículas reativas</option><option value="nenhum" data-i18n="optBgNone">Nenhum (sólido)</option></select></label>
+  <label><span data-i18n="lblBgIntensity">Intensidade do fundo</span><input type="range" data-k="fundoIntensidade" min="0.1" max="1" step="0.05" aria-label="Background intensity" data-i18n-aria="lblBgIntensity"></label>
+  <label><span data-i18n="lblCardOpacity">Opacidade dos cards</span><input type="range" data-k="cardOpacidade" min="0.45" max="1" step="0.05" aria-label="Card opacity" data-i18n-aria="lblCardOpacity"></label>
+
+  <div class="op color-field" id="campoBarra">
+    <span data-i18n="lblTopBarColor">Cor da barra superior</span>
+    <button type="button" class="color-trigger" id="bBarraCor"><span class="color-name" data-i18n="btnBarColorLabel">Fundo / barra</span><span class="color-arrow">v</span></button>
+    <div class="color-pop" id="popBarra" hidden>
+      <div class="color-pop-title" data-i18n="popBarTitle">Cor da barra superior</div>
+      <div class="color-picker-row"><input type="color" id="pickerBarra" aria-label="Top bar color"><input type="text" id="hexBarra" maxlength="7" spellcheck="false" aria-label="Top bar hex color" value="#08090B"></div>
+      <div class="color-pop-title" data-i18n="lblRecentColors">Cores recentes</div>
+      <div class="recentes" id="recentesBarra"></div>
+      <div class="color-pop-footer"><button type="button" id="resetBarra" data-i18n="btnRestoreDefault">Restaurar padrão</button><button type="button" id="fecharBarra" data-i18n="btnClose">Fechar</button></div>
+    </div>
+  </div>
+
+  <div class="op">
+    <span data-i18n="lblProjects">Projetos</span>
+    <div class="op-btn-row">
+      <button id="bPasta" type="button" data-i18n="btnSelectFolder">Selecionar pasta</button>
+      <button id="bAbrirPastaProjetos" type="button" data-i18n="btnOpenProjectsFolder" data-i18n-title="btnOpenProjectsFolderTitle">Abrir pasta</button>
+    </div>
+  </div>
+  <div class="op"><span data-i18n="lblLibrary">Biblioteca</span><button id="bAtualizar" type="button" data-i18n="btnRefresh">Atualizar</button></div>
+
+  <label><span data-i18n="lblBackups">Backups</span><select id="backups"><option value="0" data-i18n="optHide">Ocultar</option><option value="1" data-i18n="optShow">Mostrar</option></select></label>
+  <label><span data-i18n="lblWindowMode">Modo da janela</span><select id="janelaModo"><option value="maximizada" data-i18n="optWinMaximized">Janela maximizada</option><option value="fullscreen" data-i18n="optWinFullscreen">Fullscreen (F11)</option><option value="personalizada" data-i18n="optWinCustom">Tamanho personalizado</option></select></label>
+  <div class="op oculto" id="boxDimensoes"><span data-i18n="lblWindowSize">Tamanho da janela (px)</span><div class="dimensoes"><input id="janelaLargura" type="number" min="640" max="7680" step="10" aria-label="Width"><span>x</span><input id="janelaAltura" type="number" min="480" max="4320" step="10" aria-label="Height"></div></div>
+  <label><span data-i18n="lblOnWindowClose">Ao fechar a janela</span><select id="minimizarBandeja"><option value="0" data-i18n="optCloseExit">Encerrar programa</option><option value="1" data-i18n="optCloseTray">Minimizar na bandeja</option></select></label>
+  <label><span data-i18n="lblStartWithWindows">Iniciar com o Windows</span><select id="iniciarWindows"><option value="0" data-i18n="optDisabled">Desativado</option><option value="1" data-i18n="optEnabled">Ativado</option></select></label>
+
+  <div class="op color-field" id="campoDestaque">
+    <span data-i18n="lblAccentColor">Cor de destaque</span>
+    <button type="button" class="color-trigger" id="bDestaque"><span class="color-name" data-i18n="btnAccentLabel">Destaque</span><span class="color-arrow">v</span></button>
+    <div class="color-pop" id="popDestaque" hidden>
+      <div class="color-pop-title" data-i18n="popAccentTitle">Cor de destaque</div>
+      <div class="color-picker-row"><input type="color" id="pickerDestaque" aria-label="Accent color"><input type="text" id="hexDestaque" maxlength="7" spellcheck="false" aria-label="Accent hex color" value="#3FBF86"></div>
+      <div class="color-pop-title" data-i18n="lblRecentColors">Cores recentes</div>
+      <div class="recentes" id="recentesDestaque"></div>
+      <div class="color-pop-footer"><button type="button" id="resetDestaque" data-i18n="btnRestoreDefault">Restaurar padrão</button><button type="button" id="fecharDestaque" data-i18n="btnClose">Fechar</button></div>
+    </div>
+  </div>
+
+  <div class="op"><span data-i18n="lblFlStudio">FL Studio</span><button id="bFl" type="button" data-i18n="btnChooseFlExe">Escolher FL64.exe</button><span id="fl"></span></div>
+  <div class="op">
+    <span data-i18n="lblDiagnostic">Diagnóstico</span>
+    <div class="op-btn-row">
+      <button id="bLog" type="button" data-i18n="btnViewLog">Ver log</button>
+      <button id="bPastaLogs" type="button" data-i18n="btnOpenLogsFolder" data-i18n-title="btnOpenLogsFolderTitle">Pasta dos logs</button>
+    </div>
+  </div>
+</section>
+
+<div id="semPasta">
+  <b data-i18n="emptyFolderTitle">Nenhuma pasta de projetos selecionada</b>
+  <p data-i18n="emptyFolderDesc">Escolha a pasta onde ficam seus projetos do FL Studio para listar, filtrar e abrir tudo por aqui.</p>
+  <button id="bPastaCentro" class="principal" type="button" data-i18n="btnSelectFolderUpper">SELECIONAR PASTA</button>
+</div>
+
+<div id="areaBiblioteca">
+  <div class="barra">
+    <input id="busca" type="search" placeholder="Buscar por nome, plugin, tag ou tom (Ctrl+F)" data-i18n-placeholder="searchPlaceholder">
+  </div>
+  <div class="barra">
+    <select data-k="ordem" aria-label="Sort by" data-i18n-aria="ariaSortBy"><option value="alterado" data-i18n="optSortModified">Data de alteração</option><option value="criado" data-i18n="optSortCreated">Data de criação</option><option value="nome" data-i18n="optSortName">Nome</option><option value="bpm" data-i18n="optSortBpm">BPM</option><option value="horas" data-i18n="optSortHours">Tempo de trabalho</option><option value="mb" data-i18n="optSortSize">Tamanho</option></select>
+    <button id="bDir" type="button"></button>
+    <select id="fDias" aria-label="Period" data-i18n-aria="ariaPeriod"><option value="0" data-i18n="optPeriodAny">Qualquer período</option><option value="7" data-i18n="optPeriod7d">Alterados em 7 dias</option><option value="30" data-i18n="optPeriod30d">Alterados em 30 dias</option><option value="365" data-i18n="optPeriod365d">Alterados no último ano</option></select>
+    <button class="chip on" data-f="todos" type="button" data-i18n="chipAll">Todos</button><button class="chip" data-f="fav" type="button" data-i18n="chipFavorites">Favoritos</button><button class="chip" data-f="sem" type="button" data-i18n="chipNoSheet">Sem ficha</button>
+    <small id="conta"></small>
+  </div>
+  <div id="lista"></div>
+</div>
+</main>
+
+<dialog id="diario">
+  <b data-i18n="logModalTitle">Log do DeskHitz (pasta logs/)</b><textarea id="texto" readonly></textarea>
+  <div class="acoes">
+    <button class="principal" id="lCopiar" type="button" data-i18n="btnCopyAll">Copiar tudo</button>
+    <button id="lAtualizar" type="button" data-i18n="btnRefresh">Atualizar</button>
+    <button id="lNotas" type="button" data-i18n="btnOpenInNotepad">Abrir no Bloco de Notas</button>
+    <button id="lPastaLogs" type="button" data-i18n="btnOpenLogsFolderModal">Abrir pasta dos logs</button>
+    <button id="lPasta" type="button" data-i18n="btnOpenAppFolder">Abrir pasta do app</button>
+    <button id="lFechar" type="button" data-i18n="btnClose">Fechar</button>
+  </div>
+</dialog>
+
+<div id="aviso" role="status"></div>
+
+<div id="loadingOverlay" aria-hidden="true">
+  <div id="loadingBox"><span class="spinner"></span><span id="loadingTexto" data-i18n="loadingUpdating">Atualizando projetos...</span></div>
+</div>
+
+<script src="i18n-locales-v2.js"></script>
+<script src="assets/bg-canvas.js"></script>
+<script src="assets/app-core.js"></script>
+<script src="assets/library.js"></script>
+</body>
+</html>

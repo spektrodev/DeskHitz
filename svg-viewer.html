@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorador de SVG</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .path-bar {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Sidebar - Lista de arquivos */
+    .sidebar {
+      width: 320px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .file-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.1s;
+      font-size: 0.9rem;
+    }
+
+    .file-item:hover {
+      background: rgba(59, 130, 246, 0.15);
+    }
+
+    .file-item.active {
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+    }
+
+    .file-item .icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      opacity: 0.8;
+    }
+
+    .file-item .name {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-item .size {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Preview area */
+    .preview {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #0b1120;
+    }
+
+    .preview-header {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+    }
+
+    .preview-header .filename {
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .preview-actions button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.15s;
+    }
+
+    .preview-actions button:hover {
+      background: var(--border);
+    }
+
+    .preview-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      overflow: auto;
+      position: relative;
+    }
+
+    .preview-content svg,
+    .preview-content img {
+      max-width: 100%;
+      max-height: 100%;
+      background: 
+        linear-gradient(45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+
+    .empty-state h2 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      font-size: 0.9rem;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    /* Status bar */
+    .status-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    /* Scrollbar */
+    .file-list::-webkit-scrollbar {
+      width: 8px;
+    }
+    .file-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .file-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      </svg>
+      Explorador de SVG
+    </h1>
+
+    <button class="btn" id="btnSelectFolder">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      </svg>
+      Selecionar Pasta
+    </button>
+
+    <div class="path-bar" id="pathBar">Nenhuma pasta selecionada</div>
+  </header>
+
+  <div class="main">
+    <!-- Lista de arquivos -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span id="fileCount">0 arquivos SVG</span>
+        <span id="folderName"></span>
+      </div>
+      <div class="file-list" id="fileList">
+        <div class="empty-state" style="padding: 40px 20px;">
+          <p>Selecione uma pasta para começar</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Preview -->
+    <section class="preview">
+      <div class="preview-header hidden" id="previewHeader">
+        <span class="filename" id="previewFilename">—</span>
+        <div class="preview-actions">
+          <button id="btnCopySvg">Copiar SVG</button>
+          <button id="btnDownload">Baixar</button>
+          <button id="btnOpenNew">Abrir em nova aba</button>
+        </div>
+      </div>
+
+      <div class="preview-content" id="previewContent">
+        <div class="empty-state" id="emptyPreview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="M21 15l-5-5L5 21"/>
+          </svg>
+          <h2>Nenhum SVG selecionado</h2>
+          <p>Selecione uma pasta e clique em um arquivo SVG para visualizá-lo aqui.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="status-bar">
+    <span id="statusText">Pronto</span>
+    <span id="statusSize"></span>
+  </div>
+
+  <script>
+    // ==================== ESTADO ====================
+    let directoryHandle = null;
+    let files = [];          // { name, handle, size, url }
+    let currentFile = null;
+
+    // ==================== ELEMENTOS ====================
+    const btnSelectFolder = document.getElementById('btnSelectFolder');
+    const pathBar = document.getElementById('pathBar');
+    const fileList = document.getElementById('fileList');
+    const fileCount = document.getElementById('fileCount');
+    const folderName = document.getElementById('folderName');
+    const previewHeader = document.getElementById('previewHeader');
+    const previewFilename = document.getElementById('previewFilename');
+    const previewContent = document.getElementById('previewContent');
+    const emptyPreview = document.getElementById('emptyPreview');
+    const statusText = document.getElementById('statusText');
+    const statusSize = document.getElementById('statusSize');
+
+    // ==================== SELECIONAR PASTA ====================
+    btnSelectFolder.addEventListener('click', async () => {
+      try {
+        // File System Access API (Chrome, Edge, Opera)
+        if ('showDirectoryPicker' in window) {
+          directoryHandle = await window.showDirectoryPicker({
+            mode: 'read'
+          });
+          pathBar.textContent = directoryHandle.name;
+          folderName.textContent = directoryHandle.name;
+          await loadSvgFiles();
+        } else {
+          // Fallback para input file (Firefox, Safari)
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.webkitdirectory = true;
+          input.multiple = true;
+          input.accept = '.svg,image/svg+xml';
+
+          input.onchange = async (e) => {
+            const selectedFiles = Array.from(e.target.files)
+              .filter(f => f.name.toLowerCase().endsWith('.svg'));
+
+            if (selectedFiles.length === 0) {
+              alert('Nenhum arquivo SVG encontrado na pasta selecionada.');
+              return;
+            }
+
+            // Simula estrutura
+            files = selectedFiles.map(f => ({
+              name: f.name,
+              file: f,
+              size: f.size,
+              url: URL.createObjectURL(f)
+            }));
+
+            pathBar.textContent = selectedFiles[0].webkitRelativePath.split('/')[0] || 'Pasta selecionada';
+            folderName.textContent = pathBar.textContent;
+            renderFileList();
+            statusText.textContent = `${files.length} arquivos SVG carregados`;
+          };
+
+          input.click();
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          console.error(err);
+          statusText.textContent = 'Erro ao selecionar pasta: ' + err.message;
+        }
+      }
+    });
+
+    // ==================== CARREGAR SVGs (File System Access API) ====================
+    async function loadSvgFiles() {
+      files = [];
+      statusText.textContent = 'Carregando arquivos...';
+
+      for await (const entry of directoryHandle.values()) {
+        if (entry.kind === 'file' && entry.name.toLowerCase().endsWith('.svg')) {
+          const file = await entry.getFile();
+          files.push({
+            name: entry.name,
+            handle: entry,
+            size: file.size,
+            url: URL.createObjectURL(file)
+          });
+        }
+      }
+
+      // Ordena alfabeticamente
+      files.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+
+      renderFileList();
+      statusText.textContent = `${files.length} arquivos SVG encontrados`;
+    }
+
+    // ==================== RENDERIZAR LISTA ====================
+    function renderFileList() {
+      fileCount.textContent = `${files.length} arquivo${files.length !== 1 ? 's' : ''} SVG`;
+
+      if (files.length === 0) {
+        fileList.innerHTML = `
+          <div class="empty-state" style="padding: 40px 20px;">
+            <p>Nenhum arquivo SVG encontrado nesta pasta</p>
+          </div>`;
+        return;
+      }
+
+      fileList.innerHTML = files.map((f, i) => `
+        <div class="file-item" data-index="${i}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M12 18v-6"/>
+            <path d="M9 15l3 3 3-3"/>
+          </svg>
+          <span class="name" title="${f.name}">${f.name}</span>
+          <span class="size">${formatSize(f.size)}</span>
+        </div>
+      `).join('');
+
+      // Eventos de clique
+      document.querySelectorAll('.file-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const index = parseInt(item.dataset.index);
+          selectFile(index);
+        });
+      });
+    }
+
+    // ==================== SELECIONAR ARQUIVO ====================
+    async function selectFile(index) {
+      // Remove active anterior
+      document.querySelectorAll('.file-item').forEach(el => el.classList.remove('active'));
+      document.querySelector(`.file-item[data-index="${index}"]`)?.classList.add('active');
+
+      currentFile = files[index];
+      previewFilename.textContent = currentFile.name;
+      previewHeader.classList.remove('hidden');
+      emptyPreview.classList.add('hidden');
+
+      // Limpa preview anterior
+      const oldSvg = previewContent.querySelector('svg, img');
+      if (oldSvg) oldSvg.remove();
+
+      // Mostra o SVG
+      const img = document.createElement('img');
+      img.src = currentFile.url;
+      img.alt = currentFile.name;
+      img.style.maxWidth = '90%';
+      img.style.maxHeight = '90%';
+      previewContent.appendChild(img);
+
+      statusText.textContent = `Visualizando: ${currentFile.name}`;
+      statusSize.textContent = formatSize(currentFile.size);
+    }
+
+    // ==================== AÇÕES ====================
+    document.getElementById('btnCopySvg').addEventListener('click', async () => {
+      if (!currentFile) return;
+      try {
+        let text;
+        if (currentFile.handle) {
+          const file = await currentFile.handle.getFile();
+          text = await file.text();
+        } else {
+          text = await currentFile.file.text();
+        }
+        await navigator.clipboard.writeText(text);
+        statusText.textContent = 'SVG copiado para a área de transferência!';
+        setTimeout(() => statusText.textContent = `Visualizando: ${currentFile.name}`, 2000);
+      } catch (err) {
+        statusText.textContent = 'Erro ao copiar: ' + err.message;
+      }
+    });
+
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      if (!currentFile) return;
+      const a = document.createElement('a');
+      a.href = currentFile.url;
+      a.download = currentFile.name;
+      a.click();
+    });
+
+    document.getElementById('btnOpenNew').addEventListener('click', () => {
+      if (!currentFile) return;
+      window.open(currentFile.url, '_blank');
+    });
+
+    // ==================== UTILITÁRIOS ====================
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+  </script>
+</body>
+</html>

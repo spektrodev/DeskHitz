@@ -1,0 +1,12 @@
+# gerados pelo app
+*.log
+*.log.old
+*.config.json
+.flp_explorer.json
+logs/
+
+# compilados e bibliotecas
+*.exe
+*.dll
+*.pdb
+*compilador.bat

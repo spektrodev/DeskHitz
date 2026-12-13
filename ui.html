@@ -1,0 +1,3088 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DeskHitz (by Spektro)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Root theme variables and layout defaults */
+:root {
+  --bg: #131922;
+  --card: #1b232e;
+  --line: #2a3441;
+  --txt: #e8edf4;
+  --mut: #8b98a9;
+  --acc: #3fbf86;
+  --barra-cor: #08090b;
+  --pad: 16px;
+  --larg: 880px;
+  --bg-op: .86;
+  --bg-fx: .75;
+  color-scheme: dark;
+}
+
+:root[data-tema=preto] {
+  --bg: #08090b;
+  --card: #111317;
+  --line: #23262d;
+}
+
+:root[data-tema=claro] {
+  --bg: #f4f6f9;
+  --card: #fff;
+  --line: #dde3ea;
+  --txt: #18202b;
+  --mut: #647184;
+  color-scheme: light;
+}
+
+/* Base reset and page shell */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--txt);
+  font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body.splash-locked {
+  overflow: hidden;
+}
+
+#bgFx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--bg-fx);
+  transition: opacity .25s ease;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  max-width: var(--larg);
+  margin: 0 auto;
+  padding: 36px 24px 60px;
+}
+
+header, .barra, .acoes {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+#areaBiblioteca .barra:nth-of-type(2) {
+  justify-content: center;
+}
+
+#areaBiblioteca .barra:nth-of-type(2) #conta {
+  flex-basis: 100%;
+  text-align: center;
+  margin-top: 2px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+header div {
+  flex: 1;
+  min-width: 180px;
+}
+
+p {
+  margin: 2px 0;
+  color: var(--mut);
+}
+
+#bSair, #bNavSair {
+  border-color: color-mix(in srgb, var(--acc) 55%, var(--line));
+  color: var(--acc);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#bSair:hover, #bNavSair:hover {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #0b1118;
+}
+
+/* Startup splash screen with 3-second damped wobble logo animation (click or press any key to skip) */
+#splashOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 1;
+  pointer-events: auto;
+  animation: splashBackdropFade 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#splashOverlay.done {
+  display: none;
+  pointer-events: none;
+}
+
+#splashLogo {
+  width: auto;
+  height: auto;
+  max-width: min(360px, 72vw);
+  max-height: min(360px, 72vh);
+  flex: none;
+  transform-origin: center center;
+  transform: scale(0.08);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: splashLogoWobble 3s linear forwards;
+}
+
+@keyframes splashLogoWobble {
+  0% { transform: scale(0.08); opacity: 0; }
+  7% { transform: scale(1.42); opacity: 1; }
+  14% { transform: scale(0.72); opacity: 1; }
+  17.1% { transform: scale(1.1113); opacity: 1; }
+  20.2% { transform: scale(0.8372); opacity: 1; }
+  23.2% { transform: scale(0.8163); opacity: 1; }
+  26.3% { transform: scale(0.9925); opacity: 1; }
+  29.4% { transform: scale(1.1224); opacity: 1; }
+  32.5% { transform: scale(1.0853); opacity: 1; }
+  35.6% { transform: scale(0.971); opacity: 1; }
+  38.7% { transform: scale(0.9219); opacity: 1; }
+  41.8% { transform: scale(0.9689); opacity: 1; }
+  44.8% { transform: scale(1.0338); opacity: 1; }
+  47.9% { transform: scale(1.0437); opacity: 1; }
+  51% { transform: scale(1.0052); opacity: 1; }
+  54.1% { transform: scale(0.9731); opacity: 1; }
+  57.2% { transform: scale(0.9788); opacity: 1; }
+  60.2% { transform: scale(1.0048); opacity: 1; }
+  63.3% { transform: scale(1.0178); opacity: 1; }
+  66.4% { transform: scale(1.0083); opacity: 1; }
+  69.5% { transform: scale(0.9931); opacity: 1; }
+  72.6% { transform: scale(0.9897); opacity: 1; }
+  75.7% { transform: scale(0.998); opacity: 1; }
+  78.8% { transform: scale(1.0058); opacity: 1; }
+  81.8% { transform: scale(1.0052); opacity: 1; }
+  84.9% { transform: scale(0.9994); opacity: 1; }
+  88% { transform: scale(0.996); opacity: 1; }
+  93% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(0); opacity: 0; }
+}
+  8% {
+    width: 1000px;
+    height: 1000px;
+    opacity: 1;
+  }
+  18% {
+    width: 600px;
+    height: 600px;
+  }
+  28% {
+    width: 960px;
+    height: 960px;
+  }
+  38% {
+    width: 650px;
+    height: 650px;
+  }
+  48% {
+    width: 900px;
+    height: 900px;
+  }
+  58% {
+    width: 710px;
+    height: 710px;
+  }
+  67% {
+    width: 840px;
+    height: 840px;
+  }
+  75% {
+    width: 775px;
+    height: 775px;
+  }
+  81% {
+    width: 800px;
+    height: 800px;
+  }
+  88% {
+    width: 800px;
+    height: 800px;
+    opacity: 1;
+  }
+  93% {
+    width: 920px;
+    height: 920px;
+    opacity: 1;
+  }
+  100% {
+    width: 0px;
+    height: 0px;
+    opacity: 0;
+  }
+}
+
+@keyframes splashBackdropFade {
+  0% {
+    background-color: rgba(0, 0, 0, 1);
+  }
+  84% {
+    background-color: rgba(0, 0, 0, 0.96);
+  }
+  100% {
+    background-color: rgba(0, 0, 0, 0);
+  }
+}
+
+/* Form controls and interactive buttons */
+button, input, select, textarea {
+  font: inherit;
+  color: var(--txt);
+  background: color-mix(in srgb, var(--card) calc(var(--bg-op)*100%), transparent);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  backdrop-filter: blur(8px);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--mut);
+}
+
+:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.principal, .chip.on {
+  background: var(--txt);
+  color: var(--bg);
+  border-color: var(--txt);
+  font-weight: 600;
+}
+
+.barra {
+  margin: 20px 0 12px;
+}
+
+#busca {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* Settings drawer and color pickers */
+#config {
+  display: none;
+  background: color-mix(in srgb, var(--card) calc(var(--bg-op)*100%), transparent);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  backdrop-filter: blur(12px);
+  align-items: start;
+  position: relative;
+  z-index: 5;
+}
+
+#config.on {
+  display: grid;
+}
+
+#config label, #config .op {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--mut);
+  font-size: 13px;
+  min-width: 0;
+}
+
+#config select, #config input[type=number], #config input[type=range], #config .op>button {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+#config .op-btn-row {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+#config .op-btn-row button {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#config input[type=range] {
+  padding: 0;
+  accent-color: var(--acc);
+}
+
+#config .acoes {
+  min-height: 40px;
+  align-items: center;
+}
+
+.color-field {
+  position: relative;
+  min-width: 0;
+}
+
+.color-trigger {
+  width: 100%;
+  height: 42px!important;
+  border: 1px solid #ffffff35;
+  border-radius: 9px;
+  padding: 0!important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #00000012;
+}
+
+.color-trigger .color-name {
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 650;
+  text-shadow: 0 1px 2px #0007;
+  mix-blend-mode: normal;
+}
+
+.color-trigger .color-arrow {
+  padding: 0 12px;
+  font-size: 12px;
+  text-shadow: 0 1px 2px #0008;
+}
+
+.color-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(300px, calc(100vw - 48px));
+  padding: 13px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 38px #0006;
+  z-index: 30;
+  display: grid;
+  gap: 12px;
+}
+
+.color-pop[hidden] {
+  display: none;
+}
+
+.color-pop-title {
+  font-size: 12px;
+  color: var(--mut);
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.color-picker-row {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 9px;
+  align-items: center;
+}
+
+.color-picker-row input[type=color] {
+  width: 54px;
+  height: 42px;
+  padding: 3px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--bg);
+}
+
+.color-picker-row input[type=text] {
+  width: 100%;
+  height: 42px;
+  text-transform: uppercase;
+  font: 13px Consolas, monospace;
+}
+
+.recentes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.recentes button {
+  width: 100%;
+  height: 34px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid #ffffff50;
+  box-shadow: inset 0 0 0 1px #00000012;
+}
+
+.recentes button:hover {
+  transform: translateY(-1px);
+  border-color: var(--txt);
+}
+
+.recentes .sem-cores {
+  grid-column: 1/-1;
+  color: var(--mut);
+  font-size: 12px;
+  text-align: center;
+  padding: 7px 0;
+}
+
+.color-pop-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+
+.color-pop-footer button {
+  height: 34px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+/* Project cards and expandable details */
+.card {
+  background: color-mix(in srgb, var(--card) calc(var(--bg-op)*100%), transparent);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  backdrop-filter: blur(8px);
+}
+
+.card.new-project-card {
+  border-color: color-mix(in srgb, var(--acc) 55%, var(--line));
+  background: color-mix(in srgb, var(--acc) 8%, color-mix(in srgb, var(--card) calc(var(--bg-op)*100%), transparent));
+}
+
+.card.new-project-card:hover {
+  border-color: var(--acc);
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--pad);
+  cursor: pointer;
+  user-select: none;
+}
+
+.nome {
+  flex: 1;
+  min-width: 0;
+}
+
+.nome b, .nome small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+small {
+  color: var(--mut);
+}
+
+.estrela {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 19px;
+  color: var(--mut);
+  flex: none;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.estrela:hover {
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 14%, transparent);
+  border-color: color-mix(in srgb, var(--acc) 45%, transparent);
+}
+
+.estrela.on {
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 12%, transparent);
+  border-color: color-mix(in srgb, var(--acc) 35%, transparent);
+}
+
+.estrela.on:hover {
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 22%, transparent);
+  border-color: var(--acc);
+}
+
+.pasta-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--mut);
+  flex: none;
+}
+
+.pasta-btn:hover {
+  color: var(--txt);
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--card) 85%, var(--txt));
+}
+
+.pill {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.pill.st {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+
+.seta {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: var(--mut);
+  flex: none;
+  transition: transform .15s;
+}
+
+.aberto .seta {
+  transform: rotate(90deg);
+}
+
+.corpo {
+  display: none;
+  border-top: 1px solid var(--line);
+  padding: 18px;
+}
+
+.aberto .corpo {
+  display: grid;
+  gap: 18px;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.grade div {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.grade small {
+  display: block;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.form .larga {
+  grid-column: 1/-1;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--mut);
+}
+
+.falta {
+  color: #e8a33c;
+}
+
+.play {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  padding: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: var(--acc);
+  font-size: 13px;
+}
+
+.play:hover {
+  background: var(--acc);
+  color: #0b1118;
+  border-color: var(--acc);
+}
+
+.play.new-btn {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mut);
+  margin: 22px 2px 8px;
+}
+
+/* Toast notifications, log modal, and utility states */
+#aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--txt);
+  color: var(--bg);
+  border-radius: 8px;
+  padding: 10px 18px;
+  max-width: 90%;
+  display: none;
+  z-index: 50;
+  box-shadow: 0 8px 24px #0004;
+}
+
+#aviso.on {
+  display: block;
+}
+
+#fl {
+  overflow-wrap: anywhere;
+}
+
+.dimensoes {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dimensoes input[type=number] {
+  min-width: 0;
+  flex: 1;
+}
+
+.dimensoes span {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.oculto {
+  display: none!important;
+}
+
+#diario {
+  width: min(900px, 92vw);
+  background: var(--card);
+  color: var(--txt);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  z-index: 60;
+}
+
+#diario::backdrop {
+  background: #0009;
+}
+
+#diario textarea {
+  width: 100%;
+  height: 55vh;
+  margin: 12px 0;
+  font: 12px/1.5 Consolas, monospace;
+  white-space: pre;
+}
+
+#vazio {
+  text-align: center;
+  color: var(--mut);
+  padding: 48px 0;
+}
+
+/* Loading overlay shown when applying changes after resuming */
+#loadingOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0000008c;
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+
+#loadingOverlay.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#loadingBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px #0008;
+  color: var(--txt);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid color-mix(in srgb, var(--acc) 25%, transparent);
+  border-top-color: var(--acc);
+  border-radius: 50%;
+  animation: girar .75s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Sticky top navigation bar revealed on scroll */
+#navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 24px;
+  background: color-mix(in srgb, var(--barra-cor, #08090b) calc(max(var(--bg-op), .88)*100%), transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .2s ease, opacity .2s ease;
+}
+
+#navbar.on {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#navbar .nav-titulo {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  margin-right: auto;
+  white-space: nowrap;
+}
+
+#navbar .nav-busca {
+  width: min(240px, 32vw);
+  min-width: 130px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+#navbar button {
+  padding: 6px 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Empty state when no project folder is configured */
+#semPasta {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 64px 20px;
+  margin: 24px 0;
+  background: color-mix(in srgb, var(--card) calc(var(--bg-op)*100%), transparent);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
+
+#semPasta.on {
+  display: flex;
+}
+
+#semPasta b {
+  font-size: 18px;
+  color: var(--txt);
+}
+
+#semPasta p {
+  max-width: 420px;
+  font-size: 14px;
+}
+
+#bPastaCentro {
+  padding: 14px 28px;
+  font-size: 15px;
+  border-radius: 10px;
+}
+
+/* Custom WebKit scrollbars */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--barra-cor, #08090b);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--acc);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--acc) 85%, #ffffff);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Responsive adjustments and reduced-motion support */
+@media(max-width:600px) {
+  .pill {
+    display: none;
+  }
+
+  .form {
+    grid-template-columns: 1fr;
+  }
+
+  main {
+    padding: 24px 14px 48px;
+  }
+
+  #config {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 12px;
+    gap: 12px;
+  }
+
+  #navbar {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  #navbar .nav-busca {
+    width: 120px;
+    min-width: 90px;
+    padding: 6px 9px;
+  }
+
+  #navbar button {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto!important;
+    transition: none!important;
+  }
+
+  #navbar {
+    transition: none!important;
+  }
+}
+
+.ui-icon-mask {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask-image: var(--icon-url);
+  mask-image: var(--icon-url);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  pointer-events: none;
+  transition: background-color .15s ease, transform .15s ease;
+}
+
+.ui-icon-probe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ui-icon-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.play .ui-icon-mask {
+  width: 14px;
+  height: 14px;
+  background-color: var(--acc);
+}
+
+.play:hover .ui-icon-mask {
+  background-color: #0b1118;
+}
+
+.play.new-btn .ui-icon-mask {
+  width: 15px;
+  height: 15px;
+}
+
+.estrela .ui-icon-mask {
+  width: 16px;
+  height: 16px;
+}
+
+.pasta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pasta-btn .ui-icon-mask {
+  width: 16px;
+  height: 16px;
+}
+
+.seta .ui-icon-mask {
+  width: 12px;
+  height: 12px;
+}
+</style>
+</head>
+<body class="splash-locked">
+
+<!-- Startup splash animation overlay (1000x1000 SVG logo with 3s wobble, click or press any key to skip) -->
+<div id="splashOverlay" aria-hidden="true">
+  <img id="splashLogo" src="icon.svg" alt="">
+</div>
+
+<canvas id="bgFx" aria-hidden="true"></canvas>
+
+<nav id="navbar" aria-label="Barra de navegação rápida">
+  <span class="nav-titulo" data-i18n="appTitle">DeskHitz</span>
+  <input id="buscaNav" class="nav-busca" type="search" placeholder="Buscar... (Ctrl+F)" data-i18n-placeholder="navSearchPlaceholder" aria-label="Buscar projetos na barra superior" data-i18n-aria="navSearchAria">
+  <button id="bNavAtualizar" type="button" data-i18n="btnRefresh">Atualizar</button>
+  <button id="bTopo" type="button" data-i18n="btnBackToTop">Voltar ao topo</button>
+  <button id="bNavSair" type="button" title="Encerrar o DeskHitz" data-i18n="btnExit" data-i18n-title="btnExitTitle">Sair</button>
+</nav>
+
+<main>
+<header id="topoHeader">
+  <div><h1 data-i18n="appTitle">DeskHitz</h1></div>
+  <button id="bConfig" type="button" data-i18n="btnCustomize">Personalizar</button>
+  <button id="bSair" type="button" title="Encerrar o DeskHitz" data-i18n="btnExit" data-i18n-title="btnExitTitle">Sair</button>
+</header>
+
+<section id="config">
+  <label><span data-i18n="lblLanguage">Idioma</span><select id="idiomaSelect" data-k="idioma"><option value="pt-BR">Português</option><option value="en">English</option></select></label>
+  <label><span data-i18n="lblTheme">Tema</span><select data-k="tema"><option value="noite" data-i18n="optThemeNight">Meia-noite</option><option value="preto" data-i18n="optThemeBlack">Preto</option><option value="claro" data-i18n="optThemeLight">Claro</option></select></label>
+  <label><span data-i18n="lblDensity">Densidade</span><select data-k="densidade"><option value="16px" data-i18n="optDensityComfortable">Confortável</option><option value="9px" data-i18n="optDensityCompact">Compacta</option></select></label>
+  <label><span data-i18n="lblContentWidth">Largura do conteúdo</span><select data-k="largura"><option value="880px" data-i18n="optWidthCentered">Centralizada</option><option value="1200px" data-i18n="optWidthWide">Larga</option><option value="100%" data-i18n="optWidthFull">Tela toda</option></select></label>
+  <label><span data-i18n="lblBgEffect">Efeito de fundo</span><select data-k="fundoEstilo"><option value="ondas" data-i18n="optBgWaves">Ondas</option><option value="espectro" data-i18n="optBgSpectrum">Espectro</option><option value="pulsos" data-i18n="optBgPulses">Pulsos</option><option value="particulas" data-i18n="optBgParticles">Partículas</option><option value="linhas" data-i18n="optBgLines">Linhas</option><option value="grade" data-i18n="optBgGrid">Grade</option><option value="aurora" data-i18n="optBgAurora">Aurora</option><option value="radar" data-i18n="optBgRadar">Radar</option><option value="chuva" data-i18n="optBgRain">Chuva</option><option value="campo" data-i18n="optBgField">Campo</option><option value="topografia" data-i18n="optBgTopo">Topografia</option><option value="nenhum" data-i18n="optBgNone">Nenhum</option></select></label>
+  <label><span data-i18n="lblBgIntensity">Intensidade do fundo</span><input type="range" data-k="fundoIntensidade" min="0.1" max="1" step="0.05" aria-label="Intensidade do fundo" data-i18n-aria="lblBgIntensity"></label>
+  <label><span data-i18n="lblBgReactivity">Reatividade</span><input type="range" data-k="fundoReatividade" min="0" max="2.5" step="0.05" aria-label="Reatividade" data-i18n-aria="lblBgReactivity"></label>
+  <label><span data-i18n="lblCardOpacity">Opacidade dos cards</span><input type="range" data-k="cardOpacidade" min="0.45" max="1" step="0.05" aria-label="Opacidade dos cards" data-i18n-aria="lblCardOpacity"></label>
+
+  <div class="op color-field" id="campoBarra">
+    <span data-i18n="lblTopBarColor">Cor da barra superior</span>
+    <button type="button" class="color-trigger" id="bBarraCor"><span class="color-name" data-i18n="btnBarColorLabel">Fundo / barra</span><span class="color-arrow">▼</span></button>
+    <div class="color-pop" id="popBarra" hidden>
+      <div class="color-pop-title" data-i18n="popBarTitle">Cor da barra superior</div>
+      <div class="color-picker-row"><input type="color" id="pickerBarra" aria-label="Selecionar cor da barra"><input type="text" id="hexBarra" maxlength="7" spellcheck="false" aria-label="Código hexadecimal da barra" value="#08090B"></div>
+      <div class="color-pop-title" data-i18n="lblRecentColors">Cores recentes</div>
+      <div class="recentes" id="recentesBarra"></div>
+      <div class="color-pop-footer"><button type="button" id="resetBarra" data-i18n="btnRestoreDefault">Restaurar padrão</button><button type="button" id="fecharBarra" data-i18n="btnClose">Fechar</button></div>
+    </div>
+  </div>
+
+  <div class="op">
+    <span data-i18n="lblProjects">Projetos</span>
+    <div class="op-btn-row">
+      <button id="bPasta" type="button" data-i18n="btnSelectFolder">Selecionar pasta</button>
+      <button id="bAbrirPastaProjetos" type="button" data-i18n="btnOpenProjectsFolder" data-i18n-title="btnOpenProjectsFolderTitle" title="Abrir no Explorador a pasta de projetos selecionada">Abrir pasta</button>
+    </div>
+  </div>
+  <div class="op"><span data-i18n="lblLibrary">Biblioteca</span><button id="bAtualizar" type="button" data-i18n="btnRefresh">Atualizar</button></div>
+
+  <label><span data-i18n="lblBackups">Backups</span><select id="backups"><option value="0" data-i18n="optHide">Ocultar</option><option value="1" data-i18n="optShow">Mostrar</option></select></label>
+  <label><span data-i18n="lblWindowMode">Modo da janela</span><select id="janelaModo"><option value="maximizada" data-i18n="optWinMaximized">Janela maximizada</option><option value="fullscreen" data-i18n="optWinFullscreen">Fullscreen (F11)</option><option value="personalizada" data-i18n="optWinCustom">Tamanho personalizado</option></select></label>
+  <div class="op oculto" id="boxDimensoes"><span data-i18n="lblWindowSize">Tamanho da janela (px)</span><div class="dimensoes"><input id="janelaLargura" type="number" min="640" max="7680" step="10" aria-label="Largura"><span>×</span><input id="janelaAltura" type="number" min="480" max="4320" step="10" aria-label="Altura"></div></div>
+  <label><span data-i18n="lblOnWindowClose">Ao fechar a janela</span><select id="minimizarBandeja"><option value="0" data-i18n="optCloseExit">Encerrar programa</option><option value="1" data-i18n="optCloseTray">Minimizar na bandeja</option></select></label>
+  <label><span data-i18n="lblStartWithWindows">Iniciar com o Windows</span><select id="iniciarWindows"><option value="0" data-i18n="optDisabled">Desativado</option><option value="1" data-i18n="optEnabled">Ativado</option></select></label>
+
+  <div class="op color-field" id="campoDestaque">
+    <span data-i18n="lblAccentColor">Cor de destaque</span>
+    <button type="button" class="color-trigger" id="bDestaque"><span class="color-name" data-i18n="btnAccentLabel">Destaque</span><span class="color-arrow">▼</span></button>
+    <div class="color-pop" id="popDestaque" hidden>
+      <div class="color-pop-title" data-i18n="popAccentTitle">Cor de destaque</div>
+      <div class="color-picker-row"><input type="color" id="pickerDestaque" aria-label="Selecionar cor de destaque"><input type="text" id="hexDestaque" maxlength="7" spellcheck="false" aria-label="Código hexadecimal do destaque" value="#3FBF86"></div>
+      <div class="color-pop-title" data-i18n="lblRecentColors">Cores recentes</div>
+      <div class="recentes" id="recentesDestaque"></div>
+      <div class="color-pop-footer"><button type="button" id="resetDestaque" data-i18n="btnRestoreDefault">Restaurar padrão</button><button type="button" id="fecharDestaque" data-i18n="btnClose">Fechar</button></div>
+    </div>
+  </div>
+
+  <div class="op"><span data-i18n="lblFlStudio">FL Studio</span><button id="bFl" type="button" data-i18n="btnChooseFlExe">Escolher FL64.exe</button><span id="fl"></span></div>
+  <div class="op">
+    <span data-i18n="lblDiagnostic">Diagnóstico</span>
+    <div class="op-btn-row">
+      <button id="bLog" type="button" data-i18n="btnViewLog">Ver log</button>
+      <button id="bPastaLogs" type="button" data-i18n="btnOpenLogsFolder" data-i18n-title="btnOpenLogsFolderTitle" title="Abrir a pasta onde os arquivos de log são salvos">Pasta dos logs</button>
+    </div>
+  </div>
+</section>
+
+<div id="semPasta">
+  <b data-i18n="emptyFolderTitle">Nenhuma pasta de projetos selecionada</b>
+  <p data-i18n="emptyFolderDesc">Escolha a pasta onde ficam seus projetos do FL Studio para listar, filtrar e abrir tudo por aqui.</p>
+  <button id="bPastaCentro" class="principal" type="button" data-i18n="btnSelectFolderUpper">SELECIONAR PASTA</button>
+</div>
+
+<div id="areaBiblioteca">
+  <div class="barra">
+    <input id="busca" type="search" placeholder="Buscar por nome, plugin, tag ou tom (Ctrl+F)" data-i18n-placeholder="searchPlaceholder">
+  </div>
+  <div class="barra">
+    <select data-k="ordem" aria-label="Ordenar por" data-i18n-aria="ariaSortBy"><option value="alterado" data-i18n="optSortModified">Data de alteração</option><option value="criado" data-i18n="optSortCreated">Data de criação</option><option value="nome" data-i18n="optSortName">Nome</option><option value="bpm" data-i18n="optSortBpm">BPM</option><option value="horas" data-i18n="optSortHours">Tempo de trabalho</option><option value="mb" data-i18n="optSortSize">Tamanho</option></select>
+    <button id="bDir" type="button"></button>
+    <select id="fDias" aria-label="Período" data-i18n-aria="ariaPeriod"><option value="0" data-i18n="optPeriodAny">Qualquer período</option><option value="7" data-i18n="optPeriod7d">Alterados em 7 dias</option><option value="30" data-i18n="optPeriod30d">Alterados em 30 dias</option><option value="365" data-i18n="optPeriod365d">Alterados no último ano</option></select>
+    <button class="chip on" data-f="todos" type="button" data-i18n="chipAll">Todos</button><button class="chip" data-f="fav" type="button" data-i18n="chipFavorites">Favoritos</button><button class="chip" data-f="sem" type="button" data-i18n="chipNoSheet">Sem ficha</button>
+    <small id="conta"></small>
+  </div>
+  <div id="lista"></div>
+</div>
+</main>
+
+<dialog id="diario">
+  <b data-i18n="logModalTitle">Log do DeskHitz (pasta logs/)</b><textarea id="texto" readonly></textarea>
+  <div class="acoes">
+    <button class="principal" id="lCopiar" type="button" data-i18n="btnCopyAll">Copiar tudo</button>
+    <button id="lAtualizar" type="button" data-i18n="btnRefresh">Atualizar</button>
+    <button id="lNotas" type="button" data-i18n="btnOpenInNotepad">Abrir no Bloco de Notas</button>
+    <button id="lPastaLogs" type="button" data-i18n="btnOpenLogsFolderModal">Abrir pasta dos logs</button>
+    <button id="lPasta" type="button" data-i18n="btnOpenAppFolder">Abrir pasta do app</button>
+    <button id="lFechar" type="button" data-i18n="btnClose">Fechar</button>
+  </div>
+</dialog>
+<div id="aviso" role="status"></div>
+<div id="loadingOverlay" aria-hidden="true">
+  <div id="loadingBox"><span class="spinner"></span><span id="loadingTexto" data-i18n="loadingUpdating">Atualizando projetos...</span></div>
+</div>
+
+<script src="i18n-locales-v2.js"></script>
+<script>
+'use strict';
+
+/* Session token and DOM query helpers */
+const sessionToken = new URLSearchParams(location.search).get('t');
+const selectOne = selector => document.querySelector(selector);
+const selectAll = selector => Array.from(document.querySelectorAll(selector));
+
+/* Splash screen lifecycle (3-second animation lock, skipped immediately on any click or keypress) */
+function isSplashActive() {
+  const splashEl = selectOne('#splashOverlay');
+  return Boolean(splashEl && !splashEl.classList.contains('done'));
+}
+
+function initStartupSplash() {
+  const splashEl = selectOne('#splashOverlay');
+  if (!splashEl) {
+    document.body.classList.remove('splash-locked');
+    return;
+  }
+
+  const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const durationMs = prefersReducedMotion ? 150 : 3000;
+  let splashTimer = null;
+
+  const releaseSplash = () => {
+    if (splashEl.classList.contains('done')) return;
+    clearTimeout(splashTimer);
+    splashEl.classList.add('done');
+    document.body.classList.remove('splash-locked');
+    window.removeEventListener('keydown', skipOnKey, true);
+    window.removeEventListener('pointerdown', skipOnPointer, true);
+  };
+
+  const skipOnKey = event => {
+    event.preventDefault();
+    event.stopPropagation();
+    releaseSplash();
+  };
+
+  const skipOnPointer = event => {
+    event.preventDefault();
+    event.stopPropagation();
+    releaseSplash();
+  };
+
+  window.addEventListener('keydown', skipOnKey, true);
+  window.addEventListener('pointerdown', skipOnPointer, true);
+
+  splashEl.addEventListener('animationend', event => {
+    if (event.target === splashEl) releaseSplash();
+  }, { once: true });
+
+  splashTimer = setTimeout(releaseSplash, durationMs + 60);
+}
+
+initStartupSplash();
+
+/* Application state */
+let projects = [];
+let activeFilter = 'todos';
+let hasFolder = false;
+let currentFlPath = '';
+let currentFolderPath = '';
+
+let uiConfig = {
+  idioma: 'pt-BR',
+  tema: 'noite',
+  cor: '#3fbf86',
+  densidade: '16px',
+  largura: '880px',
+  ordem: 'alterado',
+  dir: 'desc',
+  fundoEstilo: 'ondas',
+  fundoIntensidade: '0.75',
+  fundoReatividade: '1',
+  cardOpacidade: '0.86',
+  historicoCores: []
+};
+
+let topBarColor = '#08090b';
+let toastTimer;
+let resizeSaveTimer;
+let isSyncing = false;
+let lastLoadedAt = 0;
+let deferredRender = false;
+let lastDataSignature = '';
+const expandedIds = new Set();
+
+/* Internationalization (i18n) lookup and DOM binding */
+function getLocaleDict() {
+  const locales = window.DESKHITZ_LOCALES || {};
+  return locales[uiConfig.idioma] || locales['pt-BR'] || {};
+}
+
+function t(key, params = {}) {
+  const dict = getLocaleDict();
+  let text = dict[key] !== undefined ? dict[key] : key;
+  for (const [paramKey, paramVal] of Object.entries(params)) {
+    text = text.replaceAll(`{${paramKey}}`, String(paramVal ?? ''));
+  }
+  return text;
+}
+
+function applyLocaleToDom() {
+  document.documentElement.lang = uiConfig.idioma === 'en' ? 'en' : 'pt-BR';
+
+  selectAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+
+  selectAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+
+  selectAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  });
+
+  selectAll('[data-i18n-title]').forEach(el => {
+    el.title = t(el.dataset.i18nTitle);
+  });
+
+  renderFlPath(currentFlPath);
+  updateFolderSubtitle();
+}
+
+function updateFolderSubtitle() {
+  const subEl = selectOne('#sub');
+  if (subEl) subEl.remove();
+}
+
+/* Loading overlay and lightweight data signature helpers */
+function toggleLoadingOverlay(visible, messageKeyOrText = 'loadingUpdating') {
+  const overlay = selectOne('#loadingOverlay');
+  if (!overlay) return;
+
+  if (visible) {
+    const resolved = getLocaleDict()[messageKeyOrText] ? t(messageKeyOrText) : messageKeyOrText;
+    selectOne('#loadingTexto').textContent = resolved;
+    overlay.classList.add('on');
+  } else {
+    overlay.classList.remove('on');
+  }
+}
+
+function computeFastHash(input) {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+function buildDataSignature(payload) {
+  const projectSummary = (payload.projetos || []).map(proj => [
+    proj.id,
+    proj.nome,
+    proj.pasta,
+    proj.alterado,
+    proj.criado,
+    proj.bpm,
+    proj.horas,
+    proj.mb,
+    proj.versao,
+    proj.tomAuto,
+    proj.erro,
+    proj.ficha || {},
+    proj.plugins || [],
+    proj.samples || []
+  ]);
+
+  const snapshot = JSON.stringify({
+    pasta: payload.pasta || '',
+    fl: payload.fl || '',
+    backups: payload.backups || '0',
+    janelaModo: payload.janelaModo || 'maximizada',
+    janelaLargura: payload.janelaLargura || '1180',
+    janelaAltura: payload.janelaAltura || '760',
+    minimizarBandeja: payload.minimizarBandeja || '0',
+    iniciarWindows: payload.iniciarWindows || '0',
+    barraCor: payload.barraCor || '#08090b',
+    ui: payload.ui || '{}',
+    projetos: projectSummary
+  });
+
+  return `${projectSummary.length}:${computeFastHash(snapshot)}`;
+}
+
+/* Feedback, error reporting, and formatting utilities */
+function showToast(message) {
+  const toastEl = selectOne('#aviso');
+  toastEl.textContent = message;
+  toastEl.className = 'on';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.className = '';
+  }, 5000);
+}
+
+const logClientEvent = message => fetch(`/api/erro?t=${sessionToken}`, {
+  method: 'POST',
+  body: JSON.stringify({ m: message })
+});
+
+onerror = (msg, _url, line) => {
+  logClientEvent(`${msg} (linha ${line})`);
+};
+
+onunhandledrejection = event => {
+  logClientEvent(String(event.reason));
+};
+
+const daysSince = dateValue => Math.round(
+  (new Date().setHours(0, 0, 0, 0) - new Date(dateValue).setHours(0, 0, 0, 0)) / 864e5
+);
+
+function getDateGroup(dateValue) {
+  const diffDays = daysSince(dateValue);
+  if (diffDays <= 0) return t('groupToday');
+  if (diffDays < 7) return t('groupLast7Days');
+  if (diffDays < 30) return t('groupLast30Days');
+  const localeCode = uiConfig.idioma === 'en' ? 'en-US' : 'pt-BR';
+  return new Date(dateValue).toLocaleDateString(localeCode, { month: 'long', year: 'numeric' });
+}
+
+
+function uiIconHtml(fileName, fallbackText, extraClass = '') {
+  const safeFile = escapeHtml(fileName);
+  const safeFallback = escapeHtml(fallbackText);
+  const safeCls = extraClass ? ` ${escapeHtml(extraClass)}` : '';
+  return `<span class="ui-icon-mask${safeCls}" style="--icon-url:url('ui/${safeFile}')" aria-hidden="true"></span><img class="ui-icon-probe" src="ui/${safeFile}" alt="" onload="var fb=this.nextElementSibling;if(fb)fb.style.display='none'" onerror="var mk=this.previousElementSibling;if(mk)mk.style.display='none'"><span class="ui-icon-fallback" aria-hidden="true">${safeFallback}</span>`;
+}
+
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+}[char]));
+
+async function callApi(route, body = {}, silent = false) {
+  const slowRequestNotice = silent
+    ? null
+    : setTimeout(() => showToast(t('toastWaitingDialog')), 8000);
+
+  try {
+    const response = await fetch(`/api/${route}?t=${sessionToken}`, {
+      method: 'POST',
+      body: JSON.stringify(body)
+    });
+    if (!response.ok) throw new Error(await response.text());
+    return await response.json();
+  } catch (err) {
+    const detail = err instanceof TypeError
+      ? t('toastServerUnreachable')
+      : err.message;
+    if (!silent) showToast(t('toastApiError', { detail }));
+    logClientEvent(`ERRO em ${route}: ${detail}`).catch(() => {});
+    throw err;
+  } finally {
+    if (slowRequestNotice) clearTimeout(slowRequestNotice);
+  }
+}
+
+const resolveMusicalKey = project => project.ficha.tom || project.tomAuto || '';
+
+function formatRelativeDate(dateValue) {
+  const diffDays = daysSince(dateValue);
+  if (diffDays <= 0) return t('relToday');
+  if (diffDays === 1) return t('relYesterday');
+  if (diffDays < 30) return t('relDaysAgo', { days: diffDays });
+  const localeCode = uiConfig.idioma === 'en' ? 'en-US' : 'pt-BR';
+  return new Date(dateValue).toLocaleDateString(localeCode);
+}
+
+/* Color parsing and theme synchronization */
+function isValidHex(value) {
+  return /^#[0-9a-fA-F]{6}$/.test(String(value || '').trim());
+}
+
+function normalizeHex(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+function hexToRgbTuple(hex) {
+  const clean = String(hex || '').replace('#', '').trim();
+  if (clean.length !== 6 || Number.isNaN(parseInt(clean, 16))) return '63,191,134';
+  const num = parseInt(clean, 16);
+  return `${(num >> 16) & 255},${(num >> 8) & 255},${num & 255}`;
+}
+
+function getContrastingTextColor(hex) {
+  if (!isValidHex(hex)) return '#ffffff';
+  const clean = hex.slice(1);
+  const red = parseInt(clean.slice(0, 2), 16);
+  const green = parseInt(clean.slice(2, 4), 16);
+  const blue = parseInt(clean.slice(4, 6), 16);
+  return (red * 299 + green * 587 + blue * 114) / 1000 > 150 ? '#111820' : '#ffffff';
+}
+
+function applyThemeConfig() {
+  const root = document.documentElement;
+  root.dataset.tema = uiConfig.tema;
+  root.style.setProperty('--acc', uiConfig.cor);
+  root.style.setProperty('--acc-rgb', hexToRgbTuple(uiConfig.cor));
+  root.style.setProperty('--barra-cor', topBarColor);
+  root.style.setProperty('--pad', uiConfig.densidade);
+  root.style.setProperty('--larg', uiConfig.largura);
+  root.style.setProperty('--bg-op', String(uiConfig.cardOpacidade ?? '0.86'));
+  root.style.setProperty('--bg-fx', uiConfig.fundoEstilo === 'nenhum' ? '0' : String(uiConfig.fundoIntensidade ?? '0.75'));
+
+  selectAll('[data-k]').forEach(control => {
+    if (uiConfig[control.dataset.k] !== undefined) control.value = uiConfig[control.dataset.k];
+  });
+
+  selectOne('#bDir').textContent = uiConfig.dir === 'asc' ? t('dirAscending') : t('dirDescending');
+  selectOne('#semPasta').classList.toggle('on', !hasFolder);
+  selectOne('#areaBiblioteca').classList.toggle('oculto', !hasFolder);
+  syncWindowDimensionsVisibility();
+  refreshColorPickers();
+}
+
+function persistUiConfig() {
+  return callApi('config', { k: 'ui', v: JSON.stringify(uiConfig) });
+}
+
+function updateSetting(key, value) {
+  uiConfig[key] = value;
+  if (key === 'idioma') {
+    applyLocaleToDom();
+  }
+  applyThemeConfig();
+  if (key === 'ordem' || key === 'dir' || key === 'idioma') {
+    if (key === 'idioma') {
+      selectAll('.card .corpo').forEach(body => {
+        body.innerHTML = '';
+      });
+    }
+    renderProjects();
+  }
+  persistUiConfig().catch(() => {});
+}
+
+function pushRecentColor(hex) {
+  const normalized = normalizeHex(hex);
+  if (!isValidHex(normalized)) return;
+  const previous = Array.isArray(uiConfig.historicoCores) ? uiConfig.historicoCores : [];
+  uiConfig.historicoCores = [normalized]
+    .concat(previous.filter(item => normalizeHex(item) !== normalized && isValidHex(item)))
+    .slice(0, 5);
+}
+
+function refreshColorPickers() {
+  const barBtn = selectOne('#bBarraCor');
+  const accentBtn = selectOne('#bDestaque');
+  if (!barBtn || !accentBtn) return;
+
+  barBtn.style.background = topBarColor;
+  barBtn.style.color = getContrastingTextColor(topBarColor);
+  accentBtn.style.background = uiConfig.cor;
+  accentBtn.style.color = getContrastingTextColor(uiConfig.cor);
+
+  selectOne('#pickerBarra').value = isValidHex(topBarColor) ? topBarColor : '#08090b';
+  selectOne('#hexBarra').value = topBarColor.toUpperCase();
+  selectOne('#pickerDestaque').value = isValidHex(uiConfig.cor) ? uiConfig.cor : '#3fbf86';
+  selectOne('#hexDestaque').value = uiConfig.cor.toUpperCase();
+
+  renderColorHistory('Barra');
+  renderColorHistory('Destaque');
+}
+
+function renderColorHistory(targetType) {
+  const container = targetType === 'Barra' ? selectOne('#recentesBarra') : selectOne('#recentesDestaque');
+  container.innerHTML = '';
+  const colors = Array.isArray(uiConfig.historicoCores) ? uiConfig.historicoCores.filter(isValidHex).slice(0, 5) : [];
+
+  if (!colors.length) {
+    container.innerHTML = `<span class="sem-cores">${escapeHtml(t('noRecentColors'))}</span>`;
+    return;
+  }
+
+  colors.forEach(hex => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.style.background = hex;
+    btn.title = hex.toUpperCase();
+    btn.setAttribute('aria-label', 'Color ' + hex);
+    btn.addEventListener('click', () => applyColorChoice(targetType, hex));
+    container.appendChild(btn);
+  });
+}
+
+async function applyColorChoice(targetType, rawValue) {
+  const hex = normalizeHex(rawValue);
+  if (!isValidHex(hex)) {
+    showToast(t('toastInvalidHex'));
+    return;
+  }
+
+  pushRecentColor(hex);
+
+  if (targetType === 'Barra') {
+    topBarColor = hex;
+    applyThemeConfig();
+    try {
+      await callApi('config', { k: 'barraCor', v: topBarColor });
+      await persistUiConfig();
+      showToast(t('toastBarColorUpdated'));
+    } catch (_err) {}
+  } else {
+    uiConfig.cor = hex;
+    applyThemeConfig();
+    try {
+      await persistUiConfig();
+      showToast(t('toastAccentColorUpdated'));
+    } catch (_err) {}
+  }
+}
+
+function getDefaultBarColor() {
+  return uiConfig.tema === 'claro' ? '#f4f6f9' : '#08090b';
+}
+
+function closeColorPopovers() {
+  selectOne('#popBarra').hidden = true;
+  selectOne('#popDestaque').hidden = true;
+}
+
+function toggleColorPopover(targetType) {
+  const popover = targetType === 'Barra' ? selectOne('#popBarra') : selectOne('#popDestaque');
+  const shouldOpen = popover.hidden;
+  closeColorPopovers();
+  popover.hidden = !shouldOpen;
+}
+
+function initColorPicker(targetType) {
+  const suffix = targetType === 'Barra' ? 'Barra' : 'Destaque';
+  const triggerBtn = targetType === 'Barra' ? selectOne('#bBarraCor') : selectOne('#bDestaque');
+  const colorInput = selectOne('#picker' + suffix);
+  const hexInput = selectOne('#hex' + suffix);
+  const resetBtn = selectOne('#reset' + suffix);
+  const closeBtn = selectOne('#fechar' + suffix);
+
+  if (!triggerBtn || !colorInput || !hexInput || !resetBtn || !closeBtn) {
+    logClientEvent('Erro ao inicializar seletor de cor ' + targetType + ': elemento HTML ausente.');
+    return;
+  }
+
+  triggerBtn.addEventListener('click', event => {
+    event.stopPropagation();
+    toggleColorPopover(targetType);
+  });
+  colorInput.addEventListener('change', () => applyColorChoice(targetType, colorInput.value));
+  hexInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      applyColorChoice(targetType, hexInput.value);
+    }
+  });
+  hexInput.addEventListener('change', () => applyColorChoice(targetType, hexInput.value));
+  resetBtn.addEventListener('click', () => applyColorChoice(
+    targetType,
+    targetType === 'Barra' ? getDefaultBarColor() : '#3fbf86'
+  ));
+  closeBtn.addEventListener('click', closeColorPopovers);
+}
+
+initColorPicker('Barra');
+initColorPicker('Destaque');
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('.color-field')) closeColorPopovers();
+});
+
+/* Form, folder opening, and editing state helpers */
+function syncWindowDimensionsVisibility() {
+  selectOne('#boxDimensoes').classList.toggle('oculto', selectOne('#janelaModo').value !== 'personalizada');
+}
+
+function isUserEditingField() {
+  const active = document.activeElement;
+  if (!active) return false;
+  if (active.tagName === 'TEXTAREA') return true;
+  if (active.tagName === 'INPUT' && !['range', 'color', 'number'].includes(active.type)) return true;
+  return false;
+}
+
+async function openSelectedProjectsFolder() {
+  if (!hasFolder || !currentFolderPath) {
+    showToast(t('toastNoFolderSelected'));
+    return;
+  }
+  showToast(t('toastOpeningFolder'));
+  await callApi('pastaprojetos', { pasta: currentFolderPath });
+}
+
+async function openLogsDirectory() {
+  showToast(t('toastOpeningFolder'));
+  await callApi('pastalogs');
+}
+
+/* Launch a blank FL Studio session */
+async function startNewFlProject() {
+  showToast(t('toastOpeningNewProject'));
+  renderFlPath(await callApi('abrir', { p: '' }));
+}
+
+function createNewProjectListCard() {
+  const card = document.createElement('div');
+  card.className = 'card new-project-card';
+  card.innerHTML = `
+    <div class="linha" tabindex="0">
+      <button class="play new-btn" title="novo projeto" aria-label="novo projeto" type="button">${uiIconHtml('new-project.svg', '+')}</button>
+      <span class="nome">
+        <b>novo projeto</b>
+      </span>
+      <span class="pill st">${escapeHtml(t('newProjectBadge'))}</span>
+    </div>
+  `;
+
+  const rowEl = card.firstElementChild;
+  const playBtn = card.querySelector('.play');
+
+  playBtn.addEventListener('click', event => {
+    event.stopPropagation();
+    startNewFlProject();
+  });
+
+  rowEl.addEventListener('click', startNewFlProject);
+  rowEl.addEventListener('keydown', event => {
+    if (event.target === rowEl && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      startNewFlProject();
+    }
+  });
+
+  return card;
+}
+
+/* Project details template and list rendering */
+function buildProjectDetailsHtml(project) {
+  const ficha = project.ficha;
+  const localeCode = uiConfig.idioma === 'en' ? 'en-US' : 'pt-BR';
+  const renderField = (fieldKey, labelKey, wrapperClass) => {
+    const inputControl = wrapperClass
+      ? `<textarea name="${fieldKey}">${escapeHtml(ficha[fieldKey] || '')}</textarea>`
+      : `<input name="${fieldKey}" value="${escapeHtml(ficha[fieldKey] || '')}"${fieldKey === 'tom' ? ` placeholder="${escapeHtml(project.tomAuto)}"` : ''}>`;
+    return `<label class="${wrapperClass || ''}">${escapeHtml(t(labelKey))}${inputControl}</label>`;
+  };
+
+  const metadataItems = [
+    [t('metaCreated'), new Date(project.criado).toLocaleDateString(localeCode)],
+    [t('metaSize'), Number(project.mb || 0).toFixed(2) + ' MB'],
+    [t('metaFlVersion'), project.versao || '?'],
+    [t('metaWorkTime'), project.horas ? Number(project.horas).toFixed(1) + ' h' : '?']
+  ];
+
+  const sampleItems = project.samples.map(sample => {
+    const fileName = sample.nome.split(/[\/]/).pop();
+    const missingLabel = sample.falta ? t('sampleMissing') : '';
+    return `<div class="${sample.falta ? 'falta' : ''}" title="${escapeHtml(sample.nome)}">${escapeHtml(fileName)}${escapeHtml(missingLabel)}</div>`;
+  }).join('');
+
+  return `
+    <div class="acoes">
+      <button class="principal" data-a="abrir" type="button">${escapeHtml(t('btnOpenInFl'))}</button>
+      <button data-a="revelar" type="button">${escapeHtml(t('btnShowInFolder'))}</button>
+    </div>
+    ${project.erro ? `<p class="falta">${escapeHtml(t('projectReadWarning', { error: project.erro }))}</p>` : ''}
+    <div class="grade">
+      ${metadataItems.map(item => `<div><small>${escapeHtml(item[0])}</small>${escapeHtml(item[1])}</div>`).join('')}
+    </div>
+    <form class="form">
+      ${renderField('tom', 'fieldKey')}
+      ${renderField('tags', 'fieldTags')}
+      ${renderField('presets', 'fieldPresets', 'larga')}
+      ${renderField('notas', 'fieldNotes', 'larga')}
+      <div class="larga"><button type="submit">${escapeHtml(t('btnSaveSheet'))}</button> <small></small></div>
+    </form>
+    <div>
+      <p>${escapeHtml(t('pluginsCount', { count: project.plugins.length }))}</p>
+      <div class="tags">${project.plugins.map(plugin => `<span class="pill">${escapeHtml(plugin)}</span>`).join('')}</div>
+    </div>
+    <details>
+      <summary>${escapeHtml(t('samplesCount', { count: project.samples.length }))}</summary>
+      ${sampleItems}
+    </details>
+  `;
+}
+
+function renderProjects() {
+  if (!hasFolder) {
+    selectOne('#lista').innerHTML = '';
+    selectOne('#conta').textContent = '';
+    return;
+  }
+
+  const query = selectOne('#busca').value.toLowerCase();
+  const sortKey = uiConfig.ordem;
+  const sortSign = uiConfig.dir === 'asc' ? 1 : -1;
+  const maxDays = +selectOne('#fDias').value;
+
+  const compareProjects = (a, b) => {
+    const valA = a[sortKey];
+    const valB = b[sortKey];
+    if (valA == null || valB == null) return (valA == null) - (valB == null);
+    return sortSign * (typeof valA === 'string' ? valA.localeCompare(valB) : valA - valB);
+  };
+
+  const filtered = projects
+    .filter(project => (activeFilter !== 'fav' || project.ficha.favorito === '1')
+      && (activeFilter !== 'sem' || !['tom', 'tags', 'presets', 'notas'].some(field => project.ficha[field]))
+      && (!maxDays || daysSince(project.alterado) <= maxDays)
+      && [project.nome, project.pasta, resolveMusicalKey(project), project.ficha.tags, ...project.plugins]
+        .join(' ')
+        .toLowerCase()
+        .includes(query))
+    .sort(compareProjects);
+
+  selectOne('#conta').textContent = t('filteredCount', { visible: filtered.length, total: projects.length });
+
+  const listContainer = selectOne('#lista');
+  listContainer.innerHTML = '';
+
+  // Always render the "Start new project in FL Studio" action card as the first item
+  listContainer.appendChild(createNewProjectListCard());
+
+  if (!filtered.length) {
+    listContainer.insertAdjacentHTML('beforeend', `<div id="vazio">${escapeHtml(t('emptyFilterResult'))}</div>`);
+    return;
+  }
+
+  let currentGroup = '';
+  for (const project of filtered) {
+    if ((sortKey === 'alterado' || sortKey === 'criado') && getDateGroup(project[sortKey]) !== currentGroup) {
+      currentGroup = getDateGroup(project[sortKey]);
+      listContainer.insertAdjacentHTML('beforeend', `<h2>${escapeHtml(currentGroup)}</h2>`);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    const subPrefix = project.pasta && project.pasta !== project.nome ? project.pasta + ' · ' : '';
+    const dateLabel = sortKey === 'criado'
+      ? t('cardCreatedPrefix', { when: formatRelativeDate(project.criado) })
+      : t('cardModifiedPrefix', { when: formatRelativeDate(project.alterado) });
+    const keyLabel = resolveMusicalKey(project);
+
+    card.innerHTML = `
+      <div class="linha" tabindex="0">
+        <button class="play" title="${escapeHtml(t('btnOpenInFlTitle'))}" aria-label="${escapeHtml(t('btnOpenInFlTitle'))}" type="button">${uiIconHtml('play.svg', '▶')}</button>
+        <button class="estrela ${project.ficha.favorito === '1' ? 'on' : ''}" title="${escapeHtml(t('btnFavoriteTitle'))}" type="button">${uiIconHtml('star.svg', '★')}</button>
+        <span class="nome">
+          <b>${escapeHtml(project.nome)}</b>
+          <small>${escapeHtml(subPrefix + dateLabel)}</small>
+        </span>
+        ${keyLabel ? `<span class="pill">${escapeHtml(keyLabel)}</span>` : ''}
+        ${project.bpm ? `<span class="pill">${Number(project.bpm).toFixed(2)} BPM</span>` : ''}
+        <button class="pasta-btn" title="${escapeHtml(t('btnOpenProjectFolderTitle'))}" aria-label="${escapeHtml(t('btnOpenProjectFolderTitle'))}" type="button">${uiIconHtml('folder.svg', '')}</button>
+        <span class="seta">${uiIconHtml('chevron.svg', '▸')}</span>
+      </div>
+      <div class="corpo"></div>
+    `;
+
+    const rowEl = card.firstElementChild;
+    const bodyEl = card.lastElementChild;
+    const starBtn = card.querySelector('.estrela');
+    const folderBtn = card.querySelector('.pasta-btn');
+
+    const launchProject = async () => {
+      showToast(t('toastOpeningProject', { name: project.nome }));
+      renderFlPath(await callApi('abrir', { p: project.id }));
+    };
+
+    const revealProjectFolder = () => {
+      showToast(t('toastOpeningFolder'));
+      callApi('revelar', { p: project.id });
+    };
+
+    const setExpanded = expanded => {
+      card.classList.toggle('aberto', expanded);
+      if (expanded) expandedIds.add(project.id);
+      else expandedIds.delete(project.id);
+      if (expanded && !bodyEl.innerHTML) bodyEl.innerHTML = buildProjectDetailsHtml(project);
+    };
+
+    card.querySelector('.play').addEventListener('click', event => {
+      event.stopPropagation();
+      launchProject();
+    });
+
+    folderBtn.addEventListener('dblclick', event => event.stopPropagation());
+    folderBtn.addEventListener('click', event => {
+      event.stopPropagation();
+      revealProjectFolder();
+    });
+
+    rowEl.addEventListener('click', () => setExpanded(!card.classList.contains('aberto')));
+    rowEl.addEventListener('dblclick', launchProject);
+    rowEl.addEventListener('keydown', event => {
+      if (event.target === rowEl && event.key === 'Enter') launchProject();
+      if (event.target === rowEl && event.key === ' ') {
+        event.preventDefault();
+        rowEl.click();
+      }
+    });
+
+    starBtn.addEventListener('dblclick', event => event.stopPropagation());
+    starBtn.addEventListener('click', async event => {
+      event.stopPropagation();
+      project.ficha = await callApi('ficha', {
+        p: project.id,
+        ficha: { favorito: project.ficha.favorito === '1' ? '' : '1' }
+      });
+      starBtn.classList.toggle('on');
+    });
+
+    bodyEl.addEventListener('click', event => {
+      const action = event.target.dataset.a;
+      if (action === 'abrir') launchProject();
+      else if (action === 'revelar') revealProjectFolder();
+      else if (action) callApi(action, { p: project.id });
+    });
+
+    bodyEl.addEventListener('submit', async event => {
+      if (!event.target.classList.contains('form')) return;
+      event.preventDefault();
+      project.ficha = await callApi('ficha', {
+        p: project.id,
+        ficha: Object.fromEntries(new FormData(event.target))
+      });
+      renderProjects();
+    });
+
+    if (expandedIds.has(project.id)) setExpanded(true);
+    listContainer.appendChild(card);
+  }
+}
+
+/* Data synchronization and foreground change detection */
+const renderFlPath = value => {
+  currentFlPath = value || '';
+  selectOne('#fl').textContent = currentFlPath || t('flNotChosen');
+};
+
+async function loadLibraryData(route = 'dados', options = {}) {
+  const silent = Boolean(options.silent);
+  const resumed = Boolean(options.resumed);
+  if (isSyncing) return;
+  isSyncing = true;
+
+  if (!silent && route === 'atualizar') {
+    toggleLoadingOverlay(true, 'loadingLibrary');
+  }
+
+  let data;
+  try {
+    data = await callApi(route, {}, silent);
+  } catch (_err) {
+    toggleLoadingOverlay(false);
+    isSyncing = false;
+    return;
+  }
+
+  const nextSignature = buildDataSignature(data);
+  const hasChanges = nextSignature !== lastDataSignature;
+
+  if (resumed && !hasChanges) {
+    lastLoadedAt = Date.now();
+    isSyncing = false;
+    return;
+  }
+
+  if (resumed && hasChanges) {
+    toggleLoadingOverlay(true, 'loadingApplying');
+    await new Promise(resolve => setTimeout(resolve, 40));
+  }
+
+  lastLoadedAt = Date.now();
+  lastDataSignature = nextSignature;
+
+  try {
+    Object.assign(uiConfig, JSON.parse(data.ui || '{}'));
+  } catch (err) {
+    logClientEvent('Configuração visual inválida: ' + err.message);
+  }
+
+  if (!['pt-BR', 'en'].includes(uiConfig.idioma)) uiConfig.idioma = 'pt-BR';
+  if (!Array.isArray(uiConfig.historicoCores)) uiConfig.historicoCores = [];
+  uiConfig.historicoCores = uiConfig.historicoCores.filter(isValidHex).map(normalizeHex).slice(0, 5);
+  if (!isValidHex(uiConfig.cor)) uiConfig.cor = '#3fbf86';
+
+  selectOne('#backups').value = data.backups || '0';
+  selectOne('#janelaModo').value = data.janelaModo || 'maximizada';
+  selectOne('#janelaLargura').value = data.janelaLargura || '1180';
+  selectOne('#janelaAltura').value = data.janelaAltura || '760';
+  selectOne('#minimizarBandeja').value = data.minimizarBandeja || '0';
+  selectOne('#iniciarWindows').value = data.iniciarWindows || '0';
+  topBarColor = isValidHex(data.barraCor) ? normalizeHex(data.barraCor) : '#08090b';
+
+  if (!['alterado', 'criado', 'nome', 'bpm', 'horas', 'mb'].includes(uiConfig.ordem)) {
+    uiConfig.ordem = 'alterado';
+  }
+
+  const hadFolder = hasFolder;
+  const incomingFolder = (data.pasta ?? data.pastaProjetos ?? '').toString().trim();
+  const receivedProjects = Array.isArray(data.projetos);
+
+  if (receivedProjects) {
+    projects = data.projetos;
+  } else if (route !== 'atualizar') {
+    projects = [];
+  }
+
+  if (incomingFolder) {
+    hasFolder = true;
+  } else if (route === 'atualizar' && hadFolder && !receivedProjects) {
+    hasFolder = true;
+  } else {
+    hasFolder = Boolean(incomingFolder);
+  }
+
+  currentFolderPath = incomingFolder || (hasFolder ? data.pasta : '');
+
+  renderFlPath(data.fl);
+  applyLocaleToDom();
+  applyThemeConfig();
+
+  if (silent && isUserEditingField()) {
+    deferredRender = true;
+  } else {
+    deferredRender = false;
+    renderProjects();
+  }
+
+  updateFolderSubtitle();
+
+  toggleLoadingOverlay(false);
+  isSyncing = false;
+
+  if (!silent && route === 'atualizar') {
+    showToast(t('toastLibraryUpdated'));
+  }
+}
+
+/* Sticky navbar, search sync, and window lifecycle listeners */
+function syncSearchInputs(value, sourceInput) {
+  const mainSearch = selectOne('#busca');
+  const navSearch = selectOne('#buscaNav');
+  if (mainSearch && sourceInput !== mainSearch && mainSearch.value !== value) mainSearch.value = value;
+  if (navSearch && sourceInput !== navSearch && navSearch.value !== value) navSearch.value = value;
+}
+
+function updateStickyNavbar() {
+  const nav = selectOne('#navbar');
+  const header = selectOne('#topoHeader');
+  if (!nav || !header) return;
+
+  const threshold = header.offsetHeight + 12;
+  const isActive = nav.classList.contains('on');
+
+  if (!isActive && window.scrollY > threshold) {
+    nav.classList.add('on');
+  } else if (isActive && window.scrollY < threshold - 20) {
+    nav.classList.remove('on');
+  }
+}
+
+addEventListener('scroll', updateStickyNavbar, { passive: true });
+addEventListener('resize', updateStickyNavbar, { passive: true });
+
+function handleForegroundResume() {
+  if (document.hidden || isSyncing) return;
+  if (Date.now() - lastLoadedAt < 1500) return;
+  loadLibraryData('dados', { silent: true, resumed: true }).catch(() => {});
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) handleForegroundResume();
+});
+
+addEventListener('focus', handleForegroundResume);
+
+addEventListener('focusout', () => {
+  setTimeout(() => {
+    if (deferredRender && !isUserEditingField()) {
+      deferredRender = false;
+      renderProjects();
+    }
+  }, 50);
+});
+
+selectAll('[data-k]').forEach(control => {
+  if (control.type === 'range') {
+    control.addEventListener('input', () => {
+      uiConfig[control.dataset.k] = control.value;
+      applyThemeConfig();
+    });
+    control.addEventListener('change', () => updateSetting(control.dataset.k, control.value));
+  } else {
+    control.addEventListener('change', () => {
+      if (control.dataset.k === 'ordem') uiConfig.dir = control.value === 'nome' ? 'asc' : 'desc';
+      updateSetting(control.dataset.k, control.value);
+    });
+  }
+});
+
+selectOne('#bDir').addEventListener('click', () => updateSetting('dir', uiConfig.dir === 'asc' ? 'desc' : 'asc'));
+selectOne('#fDias').addEventListener('change', renderProjects);
+selectOne('#bFl').addEventListener('click', async () => renderFlPath(await callApi('fl')));
+
+/* Diagnostic log dialog controls */
+const refreshLogViewer = async () => {
+  const logTextarea = selectOne('#texto');
+  logTextarea.value = await callApi('lerlog');
+  logTextarea.scrollTop = logTextarea.scrollHeight;
+};
+
+selectOne('#bLog').addEventListener('click', async () => {
+  selectOne('#diario').showModal();
+  await refreshLogViewer();
+});
+selectOne('#bPastaLogs').addEventListener('click', openLogsDirectory);
+selectOne('#lAtualizar').addEventListener('click', refreshLogViewer);
+selectOne('#lNotas').addEventListener('click', () => callApi('log'));
+selectOne('#lPastaLogs').addEventListener('click', openLogsDirectory);
+selectOne('#lPasta').addEventListener('click', () => callApi('pastaapp'));
+selectOne('#lFechar').addEventListener('click', () => selectOne('#diario').close());
+selectOne('#lCopiar').addEventListener('click', async () => {
+  const logTextarea = selectOne('#texto');
+  try {
+    await navigator.clipboard.writeText(logTextarea.value);
+  } catch (_err) {
+    logTextarea.select();
+    document.execCommand('copy');
+  }
+  selectOne('#lCopiar').textContent = t('btnCopied');
+  setTimeout(() => {
+    selectOne('#lCopiar').textContent = t('btnCopyAll');
+  }, 2000);
+});
+
+addEventListener('click', event => {
+  const btn = event.target.closest('button');
+  if (btn) logClientEvent('clique em "' + (btn.title || btn.textContent.trim()) + '"');
+}, true);
+
+addEventListener('change', event => {
+  logClientEvent(`mudou ${event.target.dataset.k || event.target.id || event.target.name} para "${event.target.value}"`);
+}, true);
+
+logClientEvent('tela carregada, ' + navigator.userAgent);
+
+/* Global keyboard shortcuts (Ctrl+N new project, Ctrl+F focus search, F5/Ctrl+R refresh, Esc close overlays) */
+document.addEventListener('keydown', event => {
+  if (isSplashActive()) return;
+
+  const key = event.key.toLowerCase();
+  const isMod = event.ctrlKey || event.metaKey;
+
+  if (isMod && key === 'n') {
+    event.preventDefault();
+    startNewFlProject();
+    return;
+  }
+
+  if (isMod && key === 'f') {
+    if (!hasFolder) return;
+    event.preventDefault();
+    const navVisible = selectOne('#navbar').classList.contains('on');
+    const targetInput = navVisible ? selectOne('#buscaNav') : selectOne('#busca');
+    if (targetInput) {
+      targetInput.focus();
+      targetInput.select();
+    }
+    return;
+  }
+
+  if ((isMod && key === 'r') || event.key === 'F5') {
+    event.preventDefault();
+    loadLibraryData('atualizar');
+    return;
+  }
+
+  if (event.key === 'Escape') {
+    const logDialog = selectOne('#diario');
+    if (logDialog && logDialog.open) {
+      logDialog.close();
+      return;
+    }
+
+    if (!selectOne('#popBarra').hidden || !selectOne('#popDestaque').hidden) {
+      closeColorPopovers();
+      return;
+    }
+
+    const configDrawer = selectOne('#config');
+    if (configDrawer.classList.contains('on')) {
+      configDrawer.classList.remove('on');
+      return;
+    }
+
+    const searchInput = selectOne('#busca');
+    if (document.activeElement === searchInput && searchInput.value) {
+      syncSearchInputs('', null);
+      renderProjects();
+    }
+  }
+});
+
+/* Window, startup, filter, and navigation bindings */
+selectOne('#backups').addEventListener('change', async event => {
+  await callApi('config', { k: 'backups', v: event.target.value });
+  loadLibraryData();
+});
+
+selectOne('#janelaModo').addEventListener('change', async event => {
+  syncWindowDimensionsVisibility();
+  await callApi('config', { k: 'janelaModo', v: event.target.value });
+  showToast(t('toastWindowModeSaved'));
+});
+
+function scheduleDimensionSave(inputEl) {
+  clearTimeout(resizeSaveTimer);
+  resizeSaveTimer = setTimeout(async () => {
+    const parsed = parseInt(inputEl.value, 10);
+    if (!Number.isNaN(parsed) && parsed >= 480) {
+      await callApi('config', { k: inputEl.id, v: String(parsed) });
+      showToast(t('toastWindowSizeApplied'));
+    }
+  }, 400);
+}
+
+selectOne('#janelaLargura').addEventListener('input', event => scheduleDimensionSave(event.target));
+selectOne('#janelaAltura').addEventListener('input', event => scheduleDimensionSave(event.target));
+selectOne('#janelaLargura').addEventListener('change', event => scheduleDimensionSave(event.target));
+selectOne('#janelaAltura').addEventListener('change', event => scheduleDimensionSave(event.target));
+
+selectOne('#minimizarBandeja').addEventListener('change', async event => {
+  await callApi('config', { k: 'minimizarBandeja', v: event.target.value });
+  showToast(t('toastCloseBehaviorSaved'));
+});
+
+selectOne('#iniciarWindows').addEventListener('change', async event => {
+  const previousValue = event.target.value === '1' ? '0' : '1';
+  try {
+    await callApi('config', { k: 'iniciarWindows', v: event.target.value });
+    showToast(event.target.value === '1' ? t('toastStartupEnabled') : t('toastStartupDisabled'));
+  } catch (_err) {
+    event.target.value = previousValue;
+  }
+});
+
+selectAll('.chip').forEach(chipBtn => {
+  chipBtn.addEventListener('click', () => {
+    activeFilter = chipBtn.dataset.f;
+    selectAll('.chip').forEach(other => other.classList.toggle('on', other === chipBtn));
+    renderProjects();
+  });
+});
+
+selectOne('#busca').addEventListener('input', event => {
+  syncSearchInputs(event.target.value, event.target);
+  renderProjects();
+});
+
+selectOne('#buscaNav').addEventListener('input', event => {
+  syncSearchInputs(event.target.value, event.target);
+  renderProjects();
+});
+
+selectOne('#bPasta').addEventListener('click', () => loadLibraryData('pasta'));
+selectOne('#bAbrirPastaProjetos').addEventListener('click', openSelectedProjectsFolder);
+selectOne('#bPastaCentro').addEventListener('click', () => loadLibraryData('pasta'));
+selectOne('#bAtualizar').addEventListener('click', () => loadLibraryData('atualizar'));
+selectOne('#bNavAtualizar').addEventListener('click', () => loadLibraryData('atualizar'));
+
+selectOne('#bTopo').addEventListener('click', () => {
+  const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+});
+
+selectOne('#bConfig').addEventListener('click', () => {
+  selectOne('#config').classList.toggle('on');
+});
+
+const exitApplication = () => {
+  selectAll('#bSair, #bNavSair').forEach(btn => {
+    btn.disabled = true;
+    btn.textContent = t('btnExiting');
+  });
+  fetch(`/api/sair?t=${sessionToken}`, { method: 'POST', body: '{}' }).catch(() => {});
+};
+
+selectOne('#bSair').addEventListener('click', exitApplication);
+selectOne('#bNavSair').addEventListener('click', exitApplication);
+
+/* Animated background canvas — unique ambient behavior + distinct hover & click mechanics per mode */
+(() => {
+  const canvas = selectOne('#bgFx');
+  const ctx = canvas.getContext('2d');
+  let frameId = 0;
+  let elapsed = 0;
+  let lastAutoPulse = 0;
+  let radarAngle = -Math.PI * 0.5;
+  let pointerPingAlpha = 0;
+  const pointer = { x: -9999, y: -9999, vx: 0, vy: 0 };
+  const livePointer = pointer;
+  const offPointer = { x: -9999, y: -9999, vx: 0, vy: 0 };
+
+  /* Reatividade: 0 ignora o mouse, 1 é o padrão, 2.5 é o máximo */
+  function getReactivity() {
+    const value = parseFloat(uiConfig.fundoReatividade ?? '1');
+    return Number.isFinite(value) ? Math.min(2.5, Math.max(0, value)) : 1;
+  }
+  const clicks = [];
+  const pulses = [];
+  const sonarWaves = [];
+  const sparkParticles = [];
+  const gridPulses = [];
+
+  const particles = Array.from({ length: 110 }, (_item, idx) => ({
+    x: Math.random(),
+    y: Math.random(),
+    vx: (Math.random() - 0.5) * 0.00058,
+    vy: (Math.random() - 0.5) * 0.00058,
+    bx: 0,
+    by: 0,
+    phase: Math.random() * Math.PI * 2,
+    radius: 1.7 + (idx % 4) * 0.9
+  }));
+
+  // Background mini spectrum bands (smaller, dimmer, offset vertically and phase-shifted)
+  const bgSpectrumBands = [
+    { yFrac: 0.24, heightScale: 0.12, alphaScale: 0.42, speed: 1.05, freq: 3.1, phase: 0.8 },
+    { yFrac: 0.38, heightScale: 0.14, alphaScale: 0.48, speed: 1.25, freq: 3.7, phase: 2.1 },
+    { yFrac: 0.72, heightScale: 0.13, alphaScale: 0.45, speed: 0.95, freq: 2.8, phase: 3.6 },
+    { yFrac: 0.84, heightScale: 0.11, alphaScale: 0.38, speed: 1.18, freq: 4.2, phase: 5.0 }
+  ];
+
+  // Moving radar contacts randomly positioned around the screen
+  const radarContacts = Array.from({ length: 12 }, (_item, idx) => ({
+    x: 0.12 + Math.random() * 0.76,
+    y: 0.14 + Math.random() * 0.72,
+    vx: (Math.random() - 0.5) * 0.00032,
+    vy: (Math.random() - 0.5) * 0.00032,
+    size: 2.4 + (idx % 3) * 1.1,
+    blipAlpha: 0.12,
+    ringRadius: 0,
+    ringAlpha: 0
+  }));
+
+  function resizeCanvas() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(innerWidth * dpr);
+    canvas.height = Math.floor(innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function addPulseRing(x, y, maxRadius, alpha = 0.45, lineWidth = 1.8) {
+    pulses.push({ x, y, radius: 8, maxRadius, alpha, lineWidth });
+    if (pulses.length > 26) pulses.shift();
+  }
+
+  function addSonarWave(x, y, maxRadius, alpha = 0.65) {
+    sonarWaves.push({ x, y, radius: 6, maxRadius, alpha });
+    if (sonarWaves.length > 16) sonarWaves.shift();
+  }
+
+  function registerClick(event) {
+    if (isSplashActive()) return;
+    const mode = uiConfig.fundoEstilo || 'ondas';
+    const react = getReactivity();
+    const size = 0.5 + react * 0.5;
+    if (mode === 'nenhum' || react === 0) return;
+
+    const x = event.clientX;
+    const y = event.clientY;
+    clicks.push({ x, y, t: elapsed, energy: 1 });
+    if (clicks.length > 16) clicks.shift();
+
+    if (mode === 'pulsos') {
+      addPulseRing(x, y, Math.max(250, Math.min(innerWidth, innerHeight) * 0.36) * size, Math.min(1, 0.62 * react), 2.2 * size);
+      addPulseRing(x, y, Math.max(160, Math.min(innerWidth, innerHeight) * 0.22) * size, Math.min(1, 0.42 * react), 1.5 * size);
+    } else if (mode === 'radar') {
+      addSonarWave(x, y, Math.max(220, Math.min(innerWidth, innerHeight) * 0.32) * size, Math.min(1, 0.72 * react));
+      addSonarWave(x, y, Math.max(120, Math.min(innerWidth, innerHeight) * 0.17) * size, Math.min(1, 0.48 * react));
+      for (const ct of radarContacts) {
+        const cxPt = ct.x * innerWidth;
+        const cyPt = ct.y * innerHeight;
+        if (Math.hypot(cxPt - x, cyPt - y) < 170) {
+          ct.blipAlpha = 1;
+          ct.ringRadius = 5;
+          ct.ringAlpha = 0.85;
+        }
+      }
+    } else if (mode === 'particulas') {
+      for (const pt of particles) {
+        const px = pt.x * innerWidth;
+        const py = pt.y * innerHeight;
+        const dx = px - x;
+        const dy = py - y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 250 && dist > 1) {
+          const force = ((250 - dist) / 250) * 0.0052 * react;
+          pt.bx += (dx / dist) * force;
+          pt.by += (dy / dist) * force;
+        }
+      }
+      for (let s = 0; s < 14; s++) {
+        const ang = (Math.PI * 2 * s) / 14 + Math.random() * 0.25;
+        const spd = (1.6 + Math.random() * 2.4) * size;
+        sparkParticles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          alpha: 0.9,
+          radius: 1.8 + Math.random() * 1.4
+        });
+      }
+      if (sparkParticles.length > 84) sparkParticles.splice(0, sparkParticles.length - 84);
+    } else if (mode === 'grade') {
+      gridPulses.push({ x, y, radius: 0, maxRadius: 340 * size, alpha: Math.min(1, 0.85 * react) });
+      if (gridPulses.length > 12) gridPulses.shift();
+    }
+  }
+
+  addEventListener('resize', resizeCanvas);
+  addEventListener('mousemove', event => {
+    pointer.vx = pointer.x >= 0 ? event.clientX - pointer.x : 0;
+    pointer.vy = pointer.y >= 0 ? event.clientY - pointer.y : 0;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+  });
+  addEventListener('mouseleave', () => {
+    pointer.x = -9999;
+    pointer.y = -9999;
+    pointer.vx = 0;
+    pointer.vy = 0;
+  });
+  addEventListener('click', registerClick);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cancelAnimationFrame(frameId);
+    else frameId = requestAnimationFrame(drawFrame);
+  });
+
+  resizeCanvas();
+
+  function drawFrame() {
+    if (document.hidden) return;
+    elapsed += 0.016;
+
+    const width = innerWidth;
+    const height = innerHeight;
+    const mode = uiConfig.fundoEstilo || 'ondas';
+    ctx.clearRect(0, 0, width, height);
+
+    const react = getReactivity();
+    const size = 0.5 + react * 0.5;
+    const pointer = react > 0 ? livePointer : offPointer;
+    if (react === 0) clicks.length = 0;
+
+    for (let i = clicks.length - 1; i >= 0; i--) {
+      clicks[i].energy *= 0.964;
+      if (clicks[i].energy < 0.02) clicks.splice(i, 1);
+    }
+
+    const rgb = hexToRgbTuple(uiConfig.cor);
+    const isLight = uiConfig.tema === 'claro';
+    const baseAlpha = isLight ? 0.3 : 0.44;
+
+    if (mode === 'ondas') {
+      const waveCount = 7;
+      for (let layer = 0; layer < waveCount; layer++) {
+        ctx.beginPath();
+        const baseY = height * (0.14 + (layer / (waveCount - 1)) * 0.72);
+        const amplitude = 26 + layer * 6;
+
+        for (let x = 0; x <= width + 18; x += 18) {
+          let pointerHarmonic = 0;
+          if (pointer.x >= 0) {
+            const dx = x - pointer.x;
+            const dy = baseY - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 260) {
+              const env = Math.cos((dist / 260) * Math.PI * 0.5);
+              pointerHarmonic = Math.sin(dx * 0.045 - elapsed * 5.2 + layer) * env * 22 * react;
+            }
+          }
+
+          let clickWave = 0;
+          for (const clk of clicks) {
+            const front = (elapsed - clk.t) * 320;
+            const distX = Math.abs(x - clk.x);
+            const band = Math.abs(distX - front);
+            if (band < 110) {
+              const phase = (1 - band / 110) * Math.PI;
+              clickWave += Math.sin(phase) * 34 * clk.energy * react * (layer % 2 === 0 ? 1 : -0.85);
+            }
+          }
+
+          const y = baseY
+            + Math.sin(x * 0.0056 + elapsed * (0.9 + layer * 0.15) + layer * 0.85) * amplitude
+            + Math.cos(x * 0.012 - elapsed * 0.62 + layer) * (amplitude * 0.35)
+            + pointerHarmonic
+            + clickWave;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        ctx.strokeStyle = `rgba(${rgb},${Math.max(0.14, baseAlpha - layer * 0.04)})`;
+        ctx.lineWidth = layer % 2 === 0 ? 2.1 : 1.45;
+        ctx.stroke();
+      }
+    } else if (mode === 'espectro') {
+      // Smaller, dimmer background spectrums
+      const bgBarCount = Math.max(24, Math.floor(width / 34));
+      const bgGap = 10;
+      const bgBarW = Math.max(3, (width - bgGap * (bgBarCount + 1)) / bgBarCount);
+
+      for (const band of bgSpectrumBands) {
+        const bandY = height * band.yFrac;
+        const bandMaxH = height * band.heightScale;
+
+        for (let i = 0; i < bgBarCount; i++) {
+          const norm = i / bgBarCount;
+          const x = bgGap + i * (bgBarW + bgGap);
+          const centerX = x + bgBarW * 0.5;
+          const wave = Math.abs(Math.sin(norm * Math.PI * band.freq + elapsed * band.speed + band.phase))
+            * (0.45 + 0.55 * Math.cos(norm * 7.5 - elapsed * 0.7 + band.phase));
+
+          const ptrSoft = pointer.x >= 0
+            ? Math.max(0, 1 - Math.abs(centerX - pointer.x) / 180) * 0.22 * react
+            : 0;
+
+          const barH = Math.max(4, (wave + ptrSoft) * bandMaxH);
+          const alpha = (isLight ? 0.1 : 0.15) * band.alphaScale + wave * 0.06;
+          ctx.fillStyle = `rgba(${rgb},${alpha})`;
+          ctx.fillRect(x, bandY - barH * 0.5, bgBarW, barH);
+        }
+      }
+
+      // Main central spectrum
+      const barCount = Math.max(38, Math.floor(width / 19));
+      const gap = 6;
+      const barWidth = Math.max(4, (width - gap * (barCount + 1)) / barCount);
+      const centerY = height * 0.55;
+      const maxBar = height * 0.31;
+
+      for (let i = 0; i < barCount; i++) {
+        const norm = i / barCount;
+        const x = gap + i * (barWidth + gap);
+        const centerX = x + barWidth * 0.5;
+        const wave = Math.abs(Math.sin(norm * Math.PI * 4 + elapsed * 1.45))
+          * (0.52 + 0.48 * Math.cos(norm * 11 - elapsed * 0.9));
+
+        const pointerBoost = pointer.x >= 0
+          ? Math.max(0, 1 - Math.abs(centerX - pointer.x) / 210) * 0.54 * react
+          : 0;
+
+        let clickBoost = 0;
+        for (const clk of clicks) {
+          const waveFront = (elapsed - clk.t) * 580;
+          const dist = Math.abs(centerX - clk.x);
+          const frontGap = Math.abs(dist - waveFront);
+          if (frontGap < 130) {
+            clickBoost += (1 - frontGap / 130) * 0.78 * clk.energy * react;
+          }
+        }
+
+        const totalLevel = wave + pointerBoost + clickBoost;
+        const barH = Math.max(8, totalLevel * maxBar);
+        const topY = centerY - barH * 0.5;
+        const alpha = (isLight ? 0.25 : 0.36) + Math.min(0.32, totalLevel * 0.18);
+        ctx.fillStyle = `rgba(${rgb},${alpha})`;
+        ctx.fillRect(x, topY, barWidth, barH);
+
+        ctx.fillStyle = `rgba(${rgb},${Math.min(0.88, alpha + 0.28)})`;
+        ctx.fillRect(x, topY - 4, barWidth, 2.2);
+      }
+    } else if (mode === 'pulsos') {
+      if (elapsed - lastAutoPulse > 1.05) {
+        lastAutoPulse = elapsed;
+        addPulseRing(width * 0.5, height * 0.5, Math.max(width, height) * 0.44, 0.38, 1.7);
+      }
+
+      if (pointer.x >= 0 && pointer.y >= 0) {
+        const orbitR = (26 + Math.sin(elapsed * 4) * 5) * size;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, orbitR, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${rgb},${Math.min(1, (isLight ? 0.36 : 0.52) * react)})`;
+        ctx.lineWidth = 1.5 * size;
+        ctx.stroke();
+
+        const ptrGlow = ctx.createRadialGradient(pointer.x, pointer.y, 2, pointer.x, pointer.y, 95 * size);
+        ptrGlow.addColorStop(0, `rgba(${rgb},${Math.min(0.8, (isLight ? 0.24 : 0.34) * react)})`);
+        ptrGlow.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = ptrGlow;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 95 * size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const ring = pulses[i];
+        ring.radius += 1.65;
+        const progress = ring.radius / ring.maxRadius;
+        const alpha = Math.max(0, ring.alpha * (1 - progress));
+
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${rgb},${isLight ? alpha * 0.85 : alpha})`;
+        ctx.lineWidth = ring.lineWidth;
+        ctx.stroke();
+
+        if (progress >= 1) pulses.splice(i, 1);
+      }
+    } else if (mode === 'particulas') {
+      for (const pt of particles) {
+        const px = pt.x * width;
+        const py = pt.y * height;
+
+        if (pointer.x >= 0) {
+          const dx = pointer.x - px;
+          const dy = pointer.y - py;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 190 && dist > 18) {
+            const pull = ((190 - dist) / 190) * 0.00018 * react;
+            pt.bx += (dx / dist) * pull;
+            pt.by += (dy / dist) * pull;
+          }
+        }
+
+        pt.x += pt.vx + pt.bx;
+        pt.y += pt.vy + pt.by;
+        pt.bx *= 0.88;
+        pt.by *= 0.88;
+        if (pt.x < 0) pt.x = 1;
+        if (pt.x > 1) pt.x = 0;
+        if (pt.y < 0) pt.y = 1;
+        if (pt.y > 1) pt.y = 0;
+      }
+
+      for (let i = 0; i < particles.length; i++) {
+        const ax = particles[i].x * width;
+        const ay = particles[i].y * height;
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const bx = particles[j].x * width;
+          const by = particles[j].y * height;
+          const dist = Math.hypot(ax - bx, ay - by);
+          if (dist < 145) {
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bx, by);
+            ctx.strokeStyle = `rgba(${rgb},${(1 - dist / 145) * (isLight ? 0.24 : 0.35)})`;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+        }
+
+        const pointerDist = pointer.x >= 0 ? Math.hypot(ax - pointer.x, ay - pointer.y) : 9999;
+        if (pointerDist < 175 * size) {
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.strokeStyle = `rgba(${rgb},${Math.min(1, (1 - pointerDist / (175 * size)) * (isLight ? 0.36 : 0.52) * react)})`;
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+        }
+
+        const boost = pointerDist < 175 * size ? (1 - pointerDist / (175 * size)) * 2.5 * react : 0;
+        ctx.beginPath();
+        ctx.arc(ax, ay, particles[i].radius + boost, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb},${isLight ? 0.6 : 0.8})`;
+        ctx.fill();
+      }
+
+      for (let i = sparkParticles.length - 1; i >= 0; i--) {
+        const sp = sparkParticles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.95;
+        sp.vy *= 0.95;
+        sp.alpha *= 0.94;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb},${sp.alpha})`;
+        ctx.fill();
+        if (sp.alpha < 0.03) sparkParticles.splice(i, 1);
+      }
+    } else if (mode === 'linhas') {
+      const lineCount = 19;
+      for (let row = 0; row < lineCount; row++) {
+        const baseY = height * (0.06 + (row / (lineCount - 1)) * 0.88);
+        ctx.beginPath();
+
+        for (let x = 0; x <= width + 20; x += 20) {
+          let ptrPart = 0;
+          if (pointer.x >= 0) {
+            const dx = x - pointer.x;
+            const dy = baseY - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 220) {
+              const force = Math.cos((dist / 220) * Math.PI * 0.5);
+              ptrPart = (dy >= 0 ? 1 : -1) * force * 24 * react;
+            }
+          }
+
+          let clickSnap = 0;
+          for (const clk of clicks) {
+            const dY = Math.abs(baseY - clk.y);
+            const dX = Math.abs(x - clk.x);
+            if (dY < 160 && dX < 280) {
+              const env = (1 - dY / 160) * (1 - dX / 280);
+              clickSnap += Math.sin((elapsed - clk.t) * 18 - dX * 0.03) * env * 28 * clk.energy * react;
+            }
+          }
+
+          const drift = Math.sin(x * 0.0042 + elapsed * 0.72 + row * 0.5) * 11;
+          const y = baseY + drift + ptrPart + clickSnap;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        ctx.strokeStyle = `rgba(${rgb},${isLight ? 0.22 : 0.32})`;
+        ctx.lineWidth = row % 3 === 0 ? 1.65 : 1.15;
+        ctx.stroke();
+      }
+    } else if (mode === 'grade') {
+      const step = 42;
+      const shiftX = (elapsed * 16) % step;
+      const shiftY = (elapsed * 11) % step;
+
+      for (let x = -step + shiftX; x < width + step; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.strokeStyle = `rgba(${rgb},${isLight ? 0.18 : 0.25})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+
+      for (let y = -step + shiftY; y < height + step; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.strokeStyle = `rgba(${rgb},${isLight ? 0.18 : 0.25})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+
+      if (pointer.x >= 0 && pointer.y >= 0) {
+        const cellX = Math.floor((pointer.x - shiftX) / step) * step + shiftX;
+        const cellY = Math.floor((pointer.y - shiftY) / step) * step + shiftY;
+        ctx.fillStyle = `rgba(${rgb},${Math.min(0.7, (isLight ? 0.18 : 0.26) * react)})`;
+        ctx.fillRect(cellX, cellY, step, step);
+        ctx.strokeStyle = `rgba(${rgb},${Math.min(1, (isLight ? 0.55 : 0.75) * react)})`;
+        ctx.lineWidth = 1.5 * size;
+        ctx.strokeRect(cellX, cellY, step, step);
+      }
+
+      for (let i = gridPulses.length - 1; i >= 0; i--) {
+        const gp = gridPulses[i];
+        gp.radius += 5.5;
+        gp.alpha *= 0.945;
+
+        const minX = Math.floor((gp.x - gp.radius - shiftX) / step) * step + shiftX;
+        const maxX = Math.ceil((gp.x + gp.radius - shiftX) / step) * step + shiftX;
+        const minY = Math.floor((gp.y - gp.radius - shiftY) / step) * step + shiftY;
+        const maxY = Math.ceil((gp.y + gp.radius - shiftY) / step) * step + shiftY;
+
+        for (let gx = minX; gx <= maxX; gx += step) {
+          for (let gy = minY; gy <= maxY; gy += step) {
+            const dist = Math.hypot(gx - gp.x, gy - gp.y);
+            if (Math.abs(dist - gp.radius) < 26) {
+              ctx.beginPath();
+              ctx.arc(gx, gy, 3.1 * size, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(${rgb},${gp.alpha})`;
+              ctx.fill();
+            }
+          }
+        }
+
+        if (gp.radius >= gp.maxRadius || gp.alpha < 0.03) gridPulses.splice(i, 1);
+      }
+    } else if (mode === 'aurora') {
+      const ptrX = pointer.x >= 0 ? pointer.x / Math.max(1, width) : 0.5;
+      const ptrY = pointer.y >= 0 ? pointer.y / Math.max(1, height) : 0.45;
+
+      const blobs = [
+        { cx: 0.24 + Math.sin(elapsed * 0.48) * 0.14 + (ptrX - 0.5) * 0.12 * react, cy: 0.26 + Math.cos(elapsed * 0.38) * 0.12 + (ptrY - 0.5) * 0.1 * react, rad: Math.max(width, height) * 0.46, alpha: 0.33 },
+        { cx: 0.76 + Math.cos(elapsed * 0.42) * 0.14 - (ptrX - 0.5) * 0.1 * react, cy: 0.68 + Math.sin(elapsed * 0.34) * 0.12 - (ptrY - 0.5) * 0.08 * react, rad: Math.max(width, height) * 0.5, alpha: 0.27 },
+        { cx: 0.5 + Math.sin(elapsed * 0.32) * 0.15, cy: 0.45 + Math.cos(elapsed * 0.52) * 0.12, rad: Math.max(width, height) * 0.38, alpha: 0.22 }
+      ];
+
+      if (pointer.x >= 0 && pointer.y >= 0) {
+        blobs.push({ cx: ptrX, cy: ptrY, rad: Math.max(width, height) * 0.24 * size, alpha: Math.min(0.75, 0.26 * react) });
+      }
+
+      for (const clk of clicks) {
+        blobs.push({
+          cx: clk.x / Math.max(1, width),
+          cy: clk.y / Math.max(1, height),
+          rad: Math.max(width, height) * (0.2 + (1 - clk.energy) * 0.34),
+          alpha: Math.min(0.85, 0.42 * clk.energy * react)
+        });
+      }
+
+      for (const blob of blobs) {
+        const gx = blob.cx * width;
+        const gy = blob.cy * height;
+        const grad = ctx.createRadialGradient(gx, gy, 10, gx, gy, blob.rad);
+        grad.addColorStop(0, `rgba(${rgb},${isLight ? blob.alpha * 0.78 : blob.alpha})`);
+        grad.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+      }
+    } else if (mode === 'radar') {
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const maxR = Math.hypot(width, height) * 0.52;
+
+      // Continuous autonomous submarine radar sweep
+      radarAngle = (radarAngle + 0.018) % (Math.PI * 2);
+
+      // Subtle concentric range rings + crosshairs
+      for (const ringFrac of [0.2, 0.38, 0.56, 0.74, 0.92]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxR * ringFrac, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${rgb},${isLight ? 0.11 : 0.16})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(cx - maxR, cy);
+      ctx.lineTo(cx + maxR, cy);
+      ctx.moveTo(cx, cy - maxR);
+      ctx.lineTo(cx, cy + maxR);
+      ctx.strokeStyle = `rgba(${rgb},${isLight ? 0.08 : 0.12})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Subtle continuous submarine sweep beam
+      const sweepSpan = 0.65;
+      const sweepGrad = ctx.createConicGradient(radarAngle - sweepSpan, cx, cy);
+      sweepGrad.addColorStop(0, `rgba(${rgb},0)`);
+      sweepGrad.addColorStop(0.88, `rgba(${rgb},${isLight ? 0.14 : 0.21})`);
+      sweepGrad.addColorStop(1, `rgba(${rgb},${isLight ? 0.24 : 0.34})`);
+      ctx.fillStyle = sweepGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, maxR, radarAngle - sweepSpan, radarAngle);
+      ctx.closePath();
+      ctx.fill();
+
+      // Leading edge line of radar beam
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(radarAngle) * maxR, cy + Math.sin(radarAngle) * maxR);
+      ctx.strokeStyle = `rgba(${rgb},${isLight ? 0.26 : 0.38})`;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Move and spot randomly positioned radar objects as sweep passes or click pings near them
+      for (const ct of radarContacts) {
+        ct.x += ct.vx;
+        ct.y += ct.vy;
+        if (ct.x < 0.08 || ct.x > 0.92) ct.vx *= -1;
+        if (ct.y < 0.1 || ct.y > 0.9) ct.vy *= -1;
+
+        const tx = ct.x * width;
+        const ty = ct.y * height;
+        const tAng = Math.atan2(ty - cy, tx - cx);
+        let diff = radarAngle - tAng;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+
+        if (diff >= 0 && diff < 0.22) {
+          ct.blipAlpha = 0.95;
+          ct.ringRadius = ct.size + 2;
+          ct.ringAlpha = 0.75;
+        }
+
+        // Faint ghost trace so moving contacts are barely hinted between sweeps
+        ctx.beginPath();
+        ctx.arc(tx, ty, ct.size * 0.7, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb},${isLight ? 0.08 : 0.12})`;
+        ctx.fill();
+
+        if (ct.blipAlpha > 0.03) {
+          const glow = ctx.createRadialGradient(tx, ty, 1, tx, ty, ct.size * 6);
+          glow.addColorStop(0, `rgba(${rgb},${ct.blipAlpha * 0.85})`);
+          glow.addColorStop(1, `rgba(${rgb},0)`);
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(tx, ty, ct.size * 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(tx, ty, ct.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb},${ct.blipAlpha})`;
+          ctx.fill();
+          ct.blipAlpha *= 0.962;
+        }
+
+        if (ct.ringAlpha > 0.03) {
+          ct.ringRadius += 0.65;
+          ct.ringAlpha *= 0.955;
+          ctx.beginPath();
+          ctx.arc(tx, ty, ct.ringRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${rgb},${ct.ringAlpha})`;
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+        }
+      }
+
+      // When the submarine sweep passes over the mouse cursor, reveal a glowing contact blip that fades out
+      if (pointer.x >= 0 && pointer.y >= 0) {
+        const ptrAng = Math.atan2(pointer.y - cy, pointer.x - cx);
+        let angDiff = radarAngle - ptrAng;
+        while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+        while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+
+        if (angDiff >= 0 && angDiff < 0.22) {
+          pointerPingAlpha = Math.min(1, 0.6 * react);
+        }
+      }
+
+      if (pointerPingAlpha > 0.02 && pointer.x >= 0 && pointer.y >= 0) {
+        const contactGlow = ctx.createRadialGradient(pointer.x, pointer.y, 1, pointer.x, pointer.y, 34 * size);
+        contactGlow.addColorStop(0, `rgba(${rgb},${pointerPingAlpha})`);
+        contactGlow.addColorStop(0.45, `rgba(${rgb},${pointerPingAlpha * 0.45})`);
+        contactGlow.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = contactGlow;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 34 * size, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 4.2 * size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb},${pointerPingAlpha})`;
+        ctx.fill();
+      }
+      pointerPingAlpha *= 0.965;
+
+      // Active sonar wave emitted from the mouse position on click
+      for (let i = sonarWaves.length - 1; i >= 0; i--) {
+        const sw = sonarWaves[i];
+        sw.radius += 2.2;
+        const progress = sw.radius / sw.maxRadius;
+        const alpha = Math.max(0, sw.alpha * (1 - progress));
+
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${rgb},${isLight ? alpha * 0.9 : alpha})`;
+        ctx.lineWidth = 2.1;
+        ctx.stroke();
+
+        if (progress >= 1) sonarWaves.splice(i, 1);
+      }
+    } else if (mode === 'chuva') {
+      const colSpacing = 22;
+      const colCount = Math.max(20, Math.floor(width / colSpacing));
+      for (let c = 0; c < colCount; c++) {
+        const x = (c + 0.5) * (width / colCount);
+        const speed = 135 + ((c * 37) % 110);
+        const streamLen = 46 + ((c * 29) % 54);
+        const travel = (elapsed * speed + c * 97) % (height + streamLen);
+        const headY = travel - streamLen * 0.3;
+
+        const nearPtr = pointer.x >= 0 ? Math.max(0, 1 - Math.abs(x - pointer.x) / (140 * size)) : 0;
+        let clickBoost = 0;
+        for (const clk of clicks) {
+          const dX = Math.abs(x - clk.x);
+          const dY = Math.abs(headY - clk.y);
+          if (dX < 170 && dY < 210) {
+            clickBoost += (1 - dX / 170) * (1 - dY / 210) * clk.energy * 1.4;
+          }
+        }
+
+        const lenBoost = streamLen + (nearPtr * 36 + clickBoost * 52) * react;
+        const alpha = Math.min(0.85, (isLight ? 0.16 : 0.24) + (nearPtr * 0.28 + clickBoost * 0.42) * react);
+
+        const grad = ctx.createLinearGradient(x, headY - lenBoost, x, headY);
+        grad.addColorStop(0, `rgba(${rgb},0)`);
+        grad.addColorStop(1, `rgba(${rgb},${alpha})`);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = nearPtr * react > 0.25 || clickBoost * react > 0.2 ? 1.35 + 0.75 * react : 1.35;
+        ctx.beginPath();
+        ctx.moveTo(x, headY - lenBoost);
+        ctx.lineTo(x, headY);
+        ctx.stroke();
+
+        if (clickBoost * react > 0.15) {
+          ctx.beginPath();
+          ctx.arc(x, headY, 2.6 * size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb},${Math.min(0.95, alpha + 0.25)})`;
+          ctx.fill();
+        }
+      }
+    } else if (mode === 'campo') {
+      const cols = Math.max(14, Math.floor(width / 56));
+      const rows = Math.max(10, Math.floor(height / 56));
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const gx = ((c + 0.5) / cols) * width;
+          const gy = ((r + 0.5) / rows) * height;
+          let angle = Math.sin(gx * 0.004 + elapsed * 0.8) * Math.cos(gy * 0.004 - elapsed * 0.6) * Math.PI;
+          let len = 15;
+          let alpha = isLight ? 0.2 : 0.29;
+
+          if (pointer.x >= 0 && pointer.y >= 0) {
+            const dx = gx - pointer.x;
+            const dy = gy - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 220 * size) {
+              const inf = (1 - dist / (220 * size)) * react;
+              const swirl = Math.atan2(dy, dx) + Math.PI * 0.5;
+              const turn = Math.atan2(Math.sin(swirl - angle), Math.cos(swirl - angle));
+              angle += turn * Math.min(0.85, inf * 0.85);
+              len += inf * 12;
+              alpha = Math.min(0.82, alpha + inf * 0.34);
+            }
+          }
+
+          for (const clk of clicks) {
+            const dx = gx - clk.x;
+            const dy = gy - clk.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 250) {
+              const inf = (1 - dist / 250) * clk.energy * react;
+              angle += Math.sin(elapsed * 9 - dist * 0.04) * inf * 1.4;
+              len += inf * 15;
+              alpha = Math.min(0.92, alpha + inf * 0.42);
+            }
+          }
+
+          const ex = gx + Math.cos(angle) * len;
+          const ey = gy + Math.sin(angle) * len;
+          ctx.strokeStyle = `rgba(${rgb},${alpha})`;
+          ctx.lineWidth = 1.35;
+          ctx.beginPath();
+          ctx.moveTo(gx, gy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(ex, ey, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb},${Math.min(0.95, alpha + 0.15)})`;
+          ctx.fill();
+        }
+      }
+    } else if (mode === 'topografia') {
+      const contourCount = 11;
+
+      for (let k = 0; k < contourCount; k++) {
+        const baseY = height * (0.08 + (k / (contourCount - 1)) * 0.84);
+        ctx.beginPath();
+        for (let x = 0; x <= width + 20; x += 20) {
+          const ridge = Math.sin(x * 0.0045 + elapsed * 0.55 + k * 0.65) * 18
+            + Math.cos(x * 0.009 - elapsed * 0.4 + k * 1.1) * 9;
+
+          let ptrLift = 0;
+          if (pointer.x >= 0 && pointer.y >= 0) {
+            const dist = Math.hypot(x - pointer.x, baseY - pointer.y);
+            if (dist < 230 * size) {
+              ptrLift = -Math.cos((dist / (230 * size)) * Math.PI * 0.5) * 30 * react;
+            }
+          }
+
+          let clkRipple = 0;
+          for (const clk of clicks) {
+            const dist = Math.hypot(x - clk.x, baseY - clk.y);
+            const waveR = (elapsed - clk.t) * 250;
+            const diff = Math.abs(dist - waveR);
+            if (diff < 95) {
+              clkRipple += Math.sin((1 - diff / 95) * Math.PI) * 28 * clk.energy * react;
+            }
+          }
+
+          const y = baseY + ridge + ptrLift + clkRipple;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        ctx.strokeStyle = `rgba(${rgb},${(isLight ? 0.19 : 0.28) + (k % 3 === 0 ? 0.07 : 0)})`;
+        ctx.lineWidth = k % 3 === 0 ? 1.75 : 1.15;
+        ctx.stroke();
+      }
+    }
+
+    frameId = requestAnimationFrame(drawFrame);
+  }
+
+  frameId = requestAnimationFrame(drawFrame);
+})();
+
+/* Keep-alive heartbeat and initial data load */
+applyLocaleToDom();
+setInterval(() => {
+  fetch(`/api/ping?t=${sessionToken}`, { method: 'POST', body: '{}' }).catch(() => {});
+}, 20000);
+
+loadLibraryData();
+</script>
+</body>
+</html>
