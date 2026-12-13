@@ -9,4 +9,5 @@ logs/
 *.exe
 *.dll
 *.pdb
-*compilador.bat
+
+compilador.bat
